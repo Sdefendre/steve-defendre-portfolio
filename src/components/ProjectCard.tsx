@@ -5,6 +5,9 @@ import ResponsiveImage from "./ResponsiveImage";
 
 type ProjectCardVariant = "compact" | "detailed" | "featured";
 
+/** Card renders its own shell by default; "flush" lets a parent supply it. */
+type ProjectCardChrome = "card" | "flush";
+
 interface ProjectCardProps {
   initials: string;
   title: string;
@@ -19,7 +22,9 @@ interface ProjectCardProps {
   priority?: boolean;
   ctaLabel?: string;
   variant?: ProjectCardVariant;
+  chrome?: ProjectCardChrome;
   showStatus?: boolean;
+  showRoleOutcome?: boolean;
 }
 
 function cx(...classes: Array<string | false | null | undefined>) {
@@ -62,7 +67,9 @@ function ProjectCard({
   priority = false,
   ctaLabel = "View live site",
   variant = "detailed",
+  chrome = "card",
   showStatus = true,
+  showRoleOutcome = true,
 }: ProjectCardProps) {
   const isCompact = variant === "compact";
   const isFeatured = variant === "featured";
@@ -76,10 +83,15 @@ function ProjectCard({
       : "(max-width: 767px) calc(100vw - 3rem), (max-width: 1279px) 50vw, 520px";
 
   const cardClassName = cx(
-    "spatial-window group relative isolate flex flex-col overflow-hidden rounded-[2rem] border border-[var(--border)]",
-    "h-full",
+    "group relative isolate flex h-full flex-col overflow-hidden",
+    chrome === "card"
+      ? "spatial-window rounded-[2rem] border border-[var(--border)]"
+      : "min-h-0 flex-1 rounded-none",
     hasSafeUrl &&
-      "focus-ring cursor-pointer motion-safe:transition-[transform,background-color] motion-safe:duration-300 motion-safe:hover:-translate-y-1 motion-safe:hover:bg-[var(--surface-elevated)] motion-safe:active:translate-y-0 motion-reduce:transition-none",
+      "focus-ring cursor-pointer motion-safe:transition-[transform,background-color] motion-safe:duration-300 motion-reduce:transition-none",
+    hasSafeUrl &&
+      chrome === "card" &&
+      "motion-safe:hover:-translate-y-1 motion-safe:hover:bg-[var(--surface-elevated)] motion-safe:active:translate-y-0",
   );
 
   const mediaClassName = cx(
@@ -150,24 +162,26 @@ function ProjectCard({
           {description}
         </p>
 
-        <dl className="mt-6 grid gap-5 border-t border-[var(--border)] pt-5 sm:grid-cols-2">
-          <div>
-            <dt className="text-[0.65rem] font-bold uppercase tracking-[0.17em] text-[var(--muted)]">
-              Role
-            </dt>
-            <dd className="mt-2 text-xs font-bold leading-6 text-[var(--foreground)]">
-              {role}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[0.65rem] font-bold uppercase tracking-[0.17em] text-[var(--muted)]">
-              Outcome
-            </dt>
-            <dd className="mt-2 text-xs leading-6 text-[var(--muted-foreground)]">
-              {outcome}
-            </dd>
-          </div>
-        </dl>
+        {showRoleOutcome && (
+          <dl className="mt-6 grid gap-5 border-t border-[var(--border)] pt-5 sm:grid-cols-2">
+            <div>
+              <dt className="text-[0.65rem] font-bold uppercase tracking-[0.17em] text-[var(--muted)]">
+                Role
+              </dt>
+              <dd className="mt-2 text-xs font-bold leading-6 text-[var(--foreground)]">
+                {role}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[0.65rem] font-bold uppercase tracking-[0.17em] text-[var(--muted)]">
+                Outcome
+              </dt>
+              <dd className="mt-2 text-xs leading-6 text-[var(--muted-foreground)]">
+                {outcome}
+              </dd>
+            </div>
+          </dl>
+        )}
 
         <div
           className="mt-6 flex flex-wrap gap-x-4 gap-y-2"

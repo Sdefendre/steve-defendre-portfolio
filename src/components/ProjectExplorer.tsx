@@ -130,21 +130,21 @@ export default function ProjectExplorer({
       </div>
 
       {visibleProjects.length > 0 ? (
-        <div className="grid gap-x-6 gap-y-8 xl:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 xl:gap-7">
           {visibleProjects.map((project) => (
             <article
               key={project.title}
-              className="spatial-reveal relative grid grid-rows-[auto_1fr_auto] gap-4 xl:row-span-3 xl:grid-rows-subgrid"
+              className="spatial-window spatial-reveal relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-[var(--border)]"
             >
-              <div className="flex flex-wrap items-center gap-2 text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[var(--muted-foreground)]">
-                <span className="inline-flex min-h-9 items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-3">
+              <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] px-4 py-3 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-[var(--muted-foreground)] sm:px-5">
+                <span className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">
                   {project.category}
                 </span>
                 <span>{project.year}</span>
                 <span
                   data-testid="project-status"
                   className={cx(
-                    "inline-flex min-h-9 items-center gap-2 rounded-full border border-[var(--border)] px-3",
+                    "ml-auto inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-3 py-1",
                     statusTone(project.status),
                   )}
                 >
@@ -156,12 +156,18 @@ export default function ProjectExplorer({
                 </span>
               </div>
 
-              <ProjectCard {...project} variant="compact" showStatus={false} />
+              <ProjectCard
+                {...project}
+                variant="compact"
+                chrome="flush"
+                showStatus={false}
+                showRoleOutcome={false}
+              />
 
-              <details className="group relative z-10 rounded-[1.5rem] border border-[var(--border)] bg-[var(--surface)]/85 p-4 sm:p-5">
-                <summary className="focus-ring relative z-10 flex min-h-11 w-full cursor-pointer list-none items-center justify-between gap-4 rounded-[1.15rem] outline-none">
+              <details className="group relative z-10 mt-auto border-t border-[var(--border)] bg-[var(--surface)]/70">
+                <summary className="focus-ring relative z-10 flex min-h-12 w-full cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 outline-none sm:px-5">
                   <div className="min-w-0">
-                    <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[var(--muted)]">
+                    <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[var(--muted)]">
                       Case study
                     </p>
                     <p className="mt-1 text-sm font-semibold text-[var(--foreground)]">
@@ -169,7 +175,7 @@ export default function ProjectExplorer({
                       <span className="sr-only"> for {project.title}</span>
                     </p>
                   </div>
-                  <span className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--foreground)]">
+                  <span className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--foreground)]">
                     <ChevronDownIcon
                       aria-hidden="true"
                       className="h-4 w-4 transition-transform duration-300 group-open:rotate-180"
@@ -177,30 +183,56 @@ export default function ProjectExplorer({
                   </span>
                 </summary>
 
-                <dl className="mt-4 grid gap-4 border-t border-[var(--border)] pt-4 sm:grid-cols-3">
-                  {(
-                    [
-                      ["Challenge", project.caseStudy.challenge],
-                      ["Approach", project.caseStudy.approach],
-                      ["Impact", project.caseStudy.impact],
-                    ] as const
-                  ).map(([label, value], index) => (
-                    <div
-                      key={label}
-                      className={cx(
-                        "space-y-2",
-                        index > 0 && "sm:border-l sm:border-[var(--border)] sm:pl-4",
-                      )}
-                    >
-                      <dt className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[var(--muted)]">
-                        {label}
-                      </dt>
-                      <dd className="text-sm leading-7 text-[var(--muted-foreground)]">
-                        {value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+                <div className="grid gap-4 border-t border-[var(--border)] px-4 py-4 sm:px-5">
+                  <dl className="grid gap-4 sm:grid-cols-2">
+                    {(
+                      [
+                        ["Role", project.role],
+                        ["Outcome", project.outcome],
+                      ] as const
+                    ).map(([label, value], index) => (
+                      <div
+                        key={label}
+                        className={cx(
+                          "space-y-2",
+                          index > 0 && "sm:border-l sm:border-[var(--border)] sm:pl-4",
+                        )}
+                      >
+                        <dt className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[var(--muted)]">
+                          {label}
+                        </dt>
+                        <dd className="text-sm leading-7 text-[var(--muted-foreground)]">
+                          {value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  <dl className="grid gap-4 border-t border-[var(--border)] pt-4 sm:grid-cols-3">
+                    {(
+                      [
+                        ["Challenge", project.caseStudy.challenge],
+                        ["Approach", project.caseStudy.approach],
+                        ["Impact", project.caseStudy.impact],
+                      ] as const
+                    ).map(([label, value], index) => (
+                      <div
+                        key={label}
+                        className={cx(
+                          "space-y-2",
+                          index > 0 && "sm:border-l sm:border-[var(--border)] sm:pl-4",
+                        )}
+                      >
+                        <dt className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[var(--muted)]">
+                          {label}
+                        </dt>
+                        <dd className="text-sm leading-7 text-[var(--muted-foreground)]">
+                          {value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
               </details>
             </article>
           ))}
