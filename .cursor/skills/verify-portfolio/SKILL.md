@@ -151,6 +151,8 @@ After cleanup, `ls /tmp/portfolio-verify-$RUN_ID/evidence` must still list the a
 
 If a launch or drive fails halfway, run this same cleanup for that `RUN_ID` before the next attempt so you do not strand a listener on `3100`.
 
+If cleanup reports `process identity changed while waiting for exit` after a healthy run, check the port before treating the teardown as failed. When `lsof -nP -iTCP:$PORT -sTCP:LISTEN` prints nothing and no `next-server` process remains, the server exited before the state could be written and the saved pid no longer matched. Run the same cleanup again: it sees the process gone, marks the state `stopped`, and keeps the evidence.
+
 ## Helpers
 
 Requires Python 3.9+, Node/npm, and `lsof` (macOS ships it; install it on Linux if missing). All three shell entrypoints are executable. Invoke them from the repo root with a literal `RUN_ID`.
