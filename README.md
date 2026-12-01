@@ -16,7 +16,7 @@ Personal site for Steve Defendre. Next.js App Router, with a desktop sidebar and
 
 ## Getting started
 
-Use Node.js 22, matching CI. Run these commands from the `portfolio/` directory:
+Use Node.js 22, matching CI. Run these commands from the repository root:
 
 ```bash
 npm ci
@@ -104,7 +104,7 @@ Project previews live in `public/project-previews/`. `ProjectCard` supports `com
 
 ## Contact behavior
 
-The public contact email is **`steve@defendresolutions.com`**, defined in `src/data/socials.ts`. The contact form validates name, email, project type, budget range, and message, then opens a `mailto:` draft for the visitor to review and send. It does not submit an inquiry to a server.
+The public contact address is defined in `src/data/socials.ts`. The contact form validates name, email, project type, budget range, and message, then opens a `mailto:` draft for the visitor to review and send. It does not submit an inquiry to a server.
 
 The composer limits names to 80 characters, email addresses to 254, and messages to 1,000. It also checks the complete encoded draft URL against a 2,000-character limit, so special characters can require a shorter message. Draft overflow is first shown on submit and revalidated as fields change. Email and copy-address links remain available if the mail app cannot open.
 
@@ -120,7 +120,7 @@ The homepage intentionally serves static HTML with only Vercel Insights and no N
 | `list-projects` | Public catalog: title, category, status, URL, short description |
 | `filter-projects` | Same catalog filtered by Studio / Client / Product, then opens `/projects` |
 | `navigate` | Allowlisted paths only: `/`, `/about`, `/projects`, `/contact` |
-| `open-contact` | Opens `/contact` and returns `steve@defendresolutions.com`. A person still sends the message. |
+| `open-contact` | Opens `/contact` and returns the public contact address. A person still sends the message. |
 | `get-about` | Facts already published on `/about` |
 
 ## Changelog
@@ -162,7 +162,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify-portfolio-helpers.test.py
 ## Structure
 
 ```text
-portfolio/
+.
   CHANGELOG.md
   .cursor/skills/verify-portfolio/ # Manual feature maps and server helpers
   .github/workflows/ci.yml # Validation, browser tests, helper lifecycle tests
@@ -176,8 +176,17 @@ portfolio/
     generated/            # Static homepage asset manifest
     lib/                  # Canonical URLs, metadata, fonts, WebMCP
     test/setup.ts         # Test setup (jest-dom)
-    proxy.ts              # Route security headers and internal URL redirects
+    proxy.ts               # Route security headers and internal URL redirects
+  docs/                   # Test audits and QA evidence
   next.config.ts
   playwright.config.ts
   vitest.config.ts
 ```
+
+## Contributing
+
+Issues and pull requests are welcome. Keep changes focused, run `npm test`, `npm run lint`, `npx tsc --noEmit`, and `npm run build` before opening a PR, and regenerate the static homepage with `npm run sync:static-home` after content edits.
+
+## License
+
+[MIT](LICENSE) © Steve Defendre
