@@ -1,5 +1,7 @@
 # garden/single-cx evidence
 
+The Before/After images are hosted as GitHub PR attachments on https://github.com/Sdefendre/steve-defendre-portfolio/pull/164, not in this directory.
+
 Production builds (`npm run build && next start`) of origin/main 818fd5f (Before) and this branch (After),
 captured full-page with Playwright at 1440x900 DPR 1 (desktop) and 390x844 DPR 2 (phone), reduced motion,
 after scrolling the page and waiting for every image.
