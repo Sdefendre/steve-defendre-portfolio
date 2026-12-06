@@ -6,6 +6,7 @@ import {
   ExclamationCircleIcon,
 } from "@heroicons/react/24/outline";
 import { useEffect, useId, useRef, useState } from "react";
+import { cx } from "@/lib/cx";
 
 interface CopyEmailButtonProps {
   email: string;
@@ -93,8 +94,4 @@ export function CopyEmailButton({ email, className }: CopyEmailButtonProps) {
       </p>
     </div>
   );
-}
-
-function cx(...classes: Array<string | false>) {
-  return classes.filter(Boolean).join(" ");
 }
