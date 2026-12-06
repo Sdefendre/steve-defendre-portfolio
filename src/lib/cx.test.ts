@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { cx } from "./cx";
 
 describe("cx", () => {
-  it("joins truthy classes and drops false, null, undefined and empty strings", () => {
-    expect(cx("a", false, "b", null, undefined, "", "c")).toBe("a b c");
+  it("preserves class order and duplicates while dropping falsy values", () => {
+    expect(cx("z active", false, "a", "z active", null, undefined, "")).toBe("z active a z active");
   });
 
   it("returns an empty string when nothing is truthy", () => {
