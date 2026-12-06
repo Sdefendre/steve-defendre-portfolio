@@ -1,5 +1,6 @@
 import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import type { ProjectStatus } from "@/data/projects";
+import { cx } from "@/lib/cx";
 import { isSafeHref } from "@/utils/url";
 import ResponsiveImage from "./ResponsiveImage";
 
@@ -25,10 +26,6 @@ interface ProjectCardProps {
   chrome?: ProjectCardChrome;
   showStatus?: boolean;
   showRoleOutcome?: boolean;
-}
-
-function cx(...classes: Array<string | false | null | undefined>) {
-  return classes.filter(Boolean).join(" ");
 }
 
 function ProjectPreviewFallback({

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import ProjectCard from "@/components/ProjectCard";
+import { cx } from "@/lib/cx";
 import {
   filterProjectCatalog,
   parseProjectFilter,
@@ -16,10 +17,6 @@ import {
 interface ProjectExplorerProps {
   projects: readonly Project[];
   categories: readonly ProjectCategory[];
-}
-
-function cx(...classes: Array<string | false | null | undefined>) {
-  return classes.filter(Boolean).join(" ");
 }
 
 function statusTone(status: Project["status"]) {
