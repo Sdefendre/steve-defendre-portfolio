@@ -18,6 +18,7 @@ Projects is the catalog at `/projects`. A visitor filters by Studio, Client, or 
 
 - Open `/projects` directly.
 - Choose `Projects` in the desktop dock or the mobile dock.
+- Follow the `Projects` recovery link on a missing-page screen.
 - From home, choose `View projects` or `View the full project list`.
 - From home, choose `Studio`, `Client`, or `Product` in the nav named `Browse projects by category`. That lands on the filtered URL with the matching chip already pressed.
 - Open a filtered URL `/projects?category=Studio`, `/projects?category=Client`, or `/projects?category=Product`.
