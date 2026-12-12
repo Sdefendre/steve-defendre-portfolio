@@ -31,7 +31,7 @@ export default function About() {
               src="/headshot.jpg"
               alt="Steve Defendre, founder of Defendre Solutions"
               fill
-              sizes="(max-width: 1023px) calc(100vw - 3rem), 34vw"
+              sizes="(max-width: 1023px) 16rem, 34vw"
               className="object-cover object-top"
               priority
             />

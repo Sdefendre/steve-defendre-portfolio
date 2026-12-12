@@ -299,6 +299,18 @@ body {
   }
 }
 
+@media (width < 48rem) {
+  html:has(#posthog-consent:not([hidden])) {
+    /* Room for the wrapped notice and its gap above the mobile dock. */
+    --consent-clearance: calc(var(--mobile-nav-clearance) + 13rem);
+    scroll-padding-bottom: var(--consent-clearance);
+  }
+
+  html:has(#posthog-consent:not([hidden])) main {
+    padding-bottom: var(--consent-clearance);
+  }
+}
+
 @media (min-width: 48rem) {
   html {
     scroll-padding-top: 9rem;

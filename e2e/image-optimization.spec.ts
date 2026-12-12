@@ -2,6 +2,27 @@ import { expect, test } from "@playwright/test";
 
 const preview = "/project-previews/defendre-solutions.jpg";
 
+test("mobile About loads one portrait at the displayed size", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/about");
+  await page.getByRole("button", { name: "Decline" }).click();
+  await page.evaluate(() => document.fonts.ready);
+  const portrait = page.getByAltText("Steve Defendre, founder of Defendre Solutions");
+  const source = await portrait.evaluate(async (img: HTMLImageElement) => {
+    await img.decode();
+    img.scrollIntoView({ block: "center" });
+    return img.currentSrc;
+  });
+  const portraits = await page.evaluate(() =>
+    performance.getEntriesByType("resource")
+      .map((entry) => entry.name)
+      .filter((url) => new URL(url).searchParams.get("url") === "/headshot.jpg"),
+  );
+  expect(portraits).toEqual([source]);
+  expect(new URL(source).searchParams.get("w")).toBe("256");
+});
+
 test("the optimizer returns a resized WebP that the browser can decode", async ({
   request,
   page,

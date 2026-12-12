@@ -30,6 +30,27 @@ test.describe("contact form", () => {
     await expectNoHorizontalOverflow(page);
   });
 
+  test("rejects a malformed reply domain before opening a draft", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.getByRole("button", { name: "Decline" }).click();
+    await page.getByLabel("Your name").fill("Demo");
+    const email = page.getByLabel("Email address");
+    await email.fill("demo@example..com");
+    await page.getByLabel("Project type").selectOption("new-website");
+    await page.getByLabel("Budget range").selectOption("5k-10k");
+    await page.getByLabel("Message").fill("Testing & checking a draft.");
+    await page.getByRole("button", { name: "Prepare email draft" }).click();
+    await page.locator("form").evaluate((form) => form.scrollIntoView({ block: "start" }));
+
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAttribute("aria-invalid", "true");
+    await expect(email).toHaveAccessibleDescription(/Enter a valid email address/);
+    expect(await page.evaluate(() =>
+      (window as Window & { __interceptedMailtoHrefs?: string[] }).__interceptedMailtoHrefs,
+    )).toEqual([]);
+  });
+
   test("opens an encoded mailto draft without sending email", async ({ page }) => {
     await page.getByLabel("Your name").fill("Ada Lovelace");
     await page.getByLabel("Email address").fill("ada@example.com");
