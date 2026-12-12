@@ -92,6 +92,7 @@ export function ContactComposer() {
   const statusId = useId();
   const nameId = useId();
   const emailId = useId();
+  const emailRef = useRef<HTMLInputElement>(null);
   const projectTypeId = useId();
   const budgetRangeId = useId();
   const messageId = useId();
@@ -135,7 +136,7 @@ export function ContactComposer() {
   }
 
   function applyDraftErrors(nextValues: ContactComposerValues) {
-    const { errors: nextErrors } = validateContactDraft(nextValues);
+    const { errors: nextErrors } = validateContactDraft(nextValues, emailRef.current?.validity.typeMismatch);
     setErrors(nextErrors);
 
     // A draft-wide error can only clear once every field and the encoded URL fit.
@@ -158,7 +159,10 @@ export function ContactComposer() {
 
     setSubmitAttempted(true);
 
-    const { errors: nextErrors, trimmedValues, mailtoUrl } = validateContactDraft(values);
+    const { errors: nextErrors, trimmedValues, mailtoUrl } = validateContactDraft(
+      values,
+      emailRef.current?.validity.typeMismatch,
+    );
     setErrors(nextErrors);
 
     const firstInvalidField = (Object.keys(INITIAL_VALUES) as ContactFieldName[]).find(
@@ -257,6 +261,7 @@ export function ContactComposer() {
         >
           {(fieldProps) => (
             <input
+              ref={emailRef}
               type="email"
               autoComplete="email"
               inputMode="email"
@@ -438,7 +443,7 @@ function Field({
   );
 }
 
-function validateContactDraft(values: ContactComposerValues) {
+function validateContactDraft(values: ContactComposerValues, emailTypeMismatch = false) {
   const trimmedValues: ContactComposerValues = {
     name: values.name.trim(),
     email: values.email.trim(),
@@ -453,6 +458,10 @@ function validateContactDraft(values: ContactComposerValues) {
     budgetRange: validateField("budgetRange", values.budgetRange) ?? undefined,
     message: validateField("message", values.message) ?? undefined,
   };
+  // noValidate suppresses native prompts, not the email input's syntax check.
+  if (!errors.email && (emailTypeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedValues.email))) {
+    errors.email = "Enter a valid email address.";
+  }
   const mailtoUrl = buildContactMailtoUrl(trimmedValues);
   if (!errors.message && mailtoUrl.length > MAILTO_URL_MAX_LENGTH) {
     errors.message = MAILTO_OVERFLOW_ERROR;
@@ -476,10 +485,6 @@ function validateField(
           : field === "budgetRange"
             ? "Choose the budget range that fits best."
             : "Enter your name.";
-  }
-
-  if (field === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedValue)) {
-    return "Enter a valid email address.";
   }
 
   if (field === "name" && trimmedValue.length > NAME_MAX_LENGTH) {
