@@ -8,6 +8,7 @@ import { ExternalLink } from "@/components/ExternalLink";
 import { contactLinks } from "@/data/socials";
 import { createPageMetadata } from "@/lib/site-metadata";
 import { isSafeHref } from "@/utils/url";
+import { ContactEnhancement } from "./ContactEnhancement";
 
 export const metadata = createPageMetadata({
   title: "Contact Steve Defendre | Project inquiries",
@@ -85,33 +86,37 @@ export default function Contact() {
               Email Steve
               <ArrowTopRightOnSquareIcon aria-hidden="true" className="h-4 w-4" />
             </a>
-            <CopyEmailButton email={primaryContact.value} />
+            <ContactEnhancement>
+              <CopyEmailButton email={primaryContact.value} />
+            </ContactEnhancement>
           </div>
         </div>
       </section>
 
-      <section
-        aria-labelledby="contact-composer-heading"
-        className="spatial-window spatial-reveal !overflow-visible grid gap-8 rounded-[2rem] border border-[var(--border)] p-5 sm:p-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:p-10"
-      >
-        <div className="space-y-4 lg:sticky lg:top-36">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
-            Email draft
-          </p>
-          <h2
-            id="contact-composer-heading"
-            className="font-display text-[clamp(2.25rem,4vw,3.75rem)] font-medium leading-[0.95] tracking-[-0.045em] text-[var(--foreground)]"
-          >
-            Tell me about the project.
-          </h2>
-          <p className="max-w-[42ch] text-sm leading-7 text-[var(--muted-foreground)]">
-            Share the scope, timing, and budget range. You can also use the
-            contact options above.
-          </p>
-        </div>
+      <ContactEnhancement>
+        <section
+          aria-labelledby="contact-composer-heading"
+          className="spatial-window spatial-reveal !overflow-visible grid gap-8 rounded-[2rem] border border-[var(--border)] p-5 sm:p-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:p-10"
+        >
+          <div className="space-y-4 lg:sticky lg:top-36">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
+              Email draft
+            </p>
+            <h2
+              id="contact-composer-heading"
+              className="font-display text-[clamp(2.25rem,4vw,3.75rem)] font-medium leading-[0.95] tracking-[-0.045em] text-[var(--foreground)]"
+            >
+              Tell me about the project.
+            </h2>
+            <p className="max-w-[42ch] text-sm leading-7 text-[var(--muted-foreground)]">
+              Share the scope, timing, and budget range. You can also use the
+              contact options above.
+            </p>
+          </div>
 
-        <ContactComposer />
-      </section>
+          <ContactComposer />
+        </section>
+      </ContactEnhancement>
 
       <section aria-labelledby="secondary-contact-heading">
         <div className="mb-8 max-w-2xl">

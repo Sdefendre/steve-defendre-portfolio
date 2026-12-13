@@ -3,6 +3,20 @@ import { expectNoHorizontalOverflow, interceptMailtoDrafts } from "./helpers";
 
 const EMAIL = "steve@defendresolutions.com";
 
+test.describe("contact without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("offers direct email without a form that could submit private draft fields", async ({ page }) => {
+    await page.goto("/contact");
+
+    const email = page.getByRole("link", { name: "Email Steve" });
+    await expect(email).toBeVisible();
+    await expect(email).toHaveAttribute("href", `mailto:${EMAIL}`);
+    await expect(page.locator("form")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Copy email" })).toHaveCount(0);
+  });
+});
+
 test.describe("contact form", () => {
   test.beforeEach(async ({ context, page }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
