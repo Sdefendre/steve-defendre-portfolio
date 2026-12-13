@@ -6,16 +6,61 @@ const EMAIL = "steve@defendresolutions.com";
 test.describe("contact without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("offers direct email without a form that could submit private draft fields", async ({ page }) => {
+  test("keeps all five draft values out of native submissions", async ({ page }) => {
     await page.goto("/contact");
 
     const email = page.getByRole("link", { name: "Email Steve" });
     await expect(email).toBeVisible();
     await expect(email).toHaveAttribute("href", `mailto:${EMAIL}`);
-    await expect(page.locator("form")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Copy email" })).toHaveCount(0);
+    await page.getByLabel("Your name").fill("Ada Lovelace");
+    await page.getByLabel("Email address").fill("ada@example.test");
+    await page.getByLabel("Project type").selectOption("new-website");
+    await page.getByLabel("Budget range").selectOption("5k-10k");
+    await page.getByLabel("Message").fill("Private project details");
+
+    const entries = await page.locator("form").evaluate((form) =>
+      Array.from(new FormData(form as HTMLFormElement)),
+    );
+    expect(entries).toEqual([]);
+    await expect(page.getByRole("button", { name: "Prepare email draft" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Copy email" })).toBeDisabled();
+    await page.getByLabel("Email address").press("Enter");
+    await expect(page).toHaveURL(/\/contact$/);
+    await expect(page.getByLabel("Message")).toHaveValue("Private project details");
   });
 });
+
+for (const [width, height] of [[390, 844], [768, 1024]]) {
+  test(`contact controls keep their server layout through hydration at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const scripts = Promise.withResolvers<void>();
+    await page.route("**/_next/static/**/*.js*", async (route) => {
+      await scripts.promise;
+      await route.continue();
+    });
+
+    const copy = page.getByRole("button", { name: "Copy email" });
+    const form = page.locator("form");
+    const layout = () => Promise.all([copy.boundingBox(), form.boundingBox()]);
+    let before;
+    try {
+      await page.goto("/contact", { waitUntil: "commit" });
+      await page.locator("footer").waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      await expect(form).toBeVisible();
+      await expect(copy).toBeVisible();
+      await expect(copy).toBeDisabled();
+      before = await layout();
+    } finally {
+      scripts.resolve();
+    }
+
+    await expect(copy).toBeEnabled();
+    await expect(form.getByRole("button")).toBeEnabled();
+    expect(await layout()).toEqual(before);
+  });
+}
 
 test.describe("contact form", () => {
   test.beforeEach(async ({ context, page }) => {
