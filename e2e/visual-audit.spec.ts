@@ -38,23 +38,26 @@ for (const width of [320, 390, 768, 1024, 1440]) {
   });
 }
 
-for (const path of ["/", "/about", "/projects", "/contact"]) {
-  test(`mobile footer stays above unanswered analytics consent on ${path}`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(path);
-    const consent = page.getByRole("complementary", { name: "Analytics consent" });
-    await expect(consent).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+for (const [width, height] of [[390, 844], [768, 1024]]) {
+  for (const path of ["/", "/about", "/projects", "/contact"]) {
+    test(`footer at ${width}px stays above unanswered analytics consent on ${path}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(path);
+      const consent = page.getByRole("complementary", { name: "Analytics consent" });
+      await expect(consent).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
 
-    const link = page.locator("footer a");
-    await link.focus();
-    await expect(link).toBeFocused();
-    const footerBox = await link.boundingBox();
-    const consentBox = await consent.boundingBox();
-    expect(footerBox!.y + footerBox!.height).toBeLessThan(consentBox!.y);
-  });
+      const link = page.locator("footer a");
+      await link.focus();
+      await expect(link).toBeFocused();
+      const footerBox = await link.boundingBox();
+      const consentBox = await consent.boundingBox();
+      expect(footerBox!.y + footerBox!.height).toBeLessThan(consentBox!.y);
+      await link.click({ trial: true });
+    });
+  }
 }
 
 test("mobile leads with the message and tablet retains navigation labels", async ({ page }) => {

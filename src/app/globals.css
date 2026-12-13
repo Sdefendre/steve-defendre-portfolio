@@ -299,11 +299,16 @@ body {
   }
 }
 
-@media (width < 48rem) {
+@media (width < 64rem) {
   html:has(#posthog-consent:not([hidden])) {
-    /* Room for the wrapped notice and its gap above the mobile dock. */
-    --consent-clearance: calc(var(--mobile-nav-clearance) + 13rem);
+    /* The centered notice overlaps the footer columns on tablets. */
+    --consent-clearance: 11rem;
     scroll-padding-bottom: var(--consent-clearance);
+
+    @media (width < 48rem) {
+      /* Room for the wrapped notice and its gap above the mobile dock. */
+      --consent-clearance: calc(var(--mobile-nav-clearance) + 13rem);
+    }
   }
 
   html:has(#posthog-consent:not([hidden])) main {
