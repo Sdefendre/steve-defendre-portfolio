@@ -7,6 +7,7 @@ import { flushSync } from "react-dom";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ChangeEventHandler, FormEvent, ReactNode } from "react";
 import { primaryContactEmail } from "@/data/socials";
+import { cx } from "@/lib/cx";
 import { useHydrated } from "@/lib/useHydrated";
 import { trackAnalyticsEvent } from "@/utils/analytics";
 const NAME_MAX_LENGTH = 80;
@@ -235,7 +236,10 @@ export function ContactComposer() {
       aria-busy={status === "preparing"}
       className="sm:rounded-[1.75rem] sm:border sm:border-[var(--border)] sm:bg-[var(--surface)] sm:p-6"
     >
-      <fieldset disabled={!hydrated} className="grid min-w-0 gap-4 disabled:opacity-80 md:grid-cols-2">
+      <fieldset
+        disabled={!hydrated}
+        className={cx("grid min-w-0 gap-4 md:grid-cols-2", !hydrated && "opacity-60")}
+      >
         <legend className="sr-only">Email draft</legend>
         <Field
           label="Your name"
