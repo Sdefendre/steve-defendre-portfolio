@@ -7,6 +7,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { useEffect, useId, useRef, useState } from "react";
 import { cx } from "@/lib/cx";
+import { useHydrated } from "@/lib/useHydrated";
 
 interface CopyEmailButtonProps {
   email: string;
@@ -14,6 +15,7 @@ interface CopyEmailButtonProps {
 }
 
 export function CopyEmailButton({ email, className }: CopyEmailButtonProps) {
+  const hydrated = useHydrated();
   const statusId = useId();
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const consecutiveFailures = useRef(0);
@@ -66,9 +68,10 @@ export function CopyEmailButton({ email, className }: CopyEmailButtonProps) {
     <div className="flex min-w-0 flex-col items-stretch gap-2 sm:items-center">
       <button
         type="button"
+        disabled={!hydrated}
         onClick={handleCopy}
         aria-describedby={statusId}
-        className={`focus-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-6 text-sm font-bold text-[var(--foreground)] transition-[transform,background-color] duration-300 hover:-translate-y-1 hover:bg-[var(--surface-elevated)] active:translate-y-0 ${className ?? ""}`}
+        className={`focus-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-6 text-sm font-bold text-[var(--foreground)] transition-[transform,background-color] duration-300 enabled:hover:-translate-y-1 enabled:hover:bg-[var(--surface-elevated)] active:translate-y-0 disabled:opacity-60 ${className ?? ""}`}
       >
         {isCopied ? (
           <CheckCircleIcon aria-hidden="true" className="h-5 w-5 text-emerald-400" />

@@ -7,6 +7,8 @@ import { flushSync } from "react-dom";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ChangeEventHandler, FormEvent, ReactNode } from "react";
 import { primaryContactEmail } from "@/data/socials";
+import { cx } from "@/lib/cx";
+import { useHydrated } from "@/lib/useHydrated";
 import { trackAnalyticsEvent } from "@/utils/analytics";
 const NAME_MAX_LENGTH = 80;
 const EMAIL_MAX_LENGTH = 254;
@@ -89,6 +91,7 @@ function toWellFormedString(value: string): string {
 }
 
 export function ContactComposer() {
+  const hydrated = useHydrated();
   const statusId = useId();
   const nameId = useId();
   const emailId = useId();
@@ -233,7 +236,11 @@ export function ContactComposer() {
       aria-busy={status === "preparing"}
       className="sm:rounded-[1.75rem] sm:border sm:border-[var(--border)] sm:bg-[var(--surface)] sm:p-6"
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <fieldset
+        disabled={!hydrated}
+        className={cx("grid min-w-0 gap-4 md:grid-cols-2", !hydrated && "opacity-60")}
+      >
+        <legend className="sr-only">Email draft</legend>
         <Field
           label="Your name"
           required
@@ -332,12 +339,12 @@ export function ContactComposer() {
         >
           {(fieldProps) => <textarea rows={6} maxLength={MESSAGE_MAX_LENGTH} {...fieldProps} />}
         </Field>
-      </div>
+      </fieldset>
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
         <button
           type="submit"
-          disabled={status === "preparing"}
+          disabled={!hydrated || status === "preparing"}
           className="focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-bold text-[var(--accent-foreground)] shadow-[0_18px_45px_var(--shadow-warm)] transition-[transform,filter,opacity] duration-300 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 disabled:cursor-wait disabled:opacity-80"
         >
           {status === "preparing" ? (
@@ -379,7 +386,6 @@ interface FieldProps {
   className?: string;
   children: (fieldProps: {
     id: string;
-    name: string;
     value: string;
     onBlur: () => void;
     onChange: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>;
@@ -414,8 +420,9 @@ function Field({
       </label>
 
       {children({
+        // IDs connect labels to inputs. Omit names so native submissions
+        // cannot serialize the private draft, even without a submit handler.
         id,
-        name: id,
         value,
         onBlur,
         onChange: (event) => onChange(event.currentTarget.value),
