@@ -50,12 +50,12 @@ Preconditions:
 ## Gotchas
 
 - Chip clicks push the `?category=` URL (All goes to `/projects` with no query). The live region and article count can update before the address bar does. Wait for the URL before reading `page.url()`.
-- On `/projects`, status and case-study `dt` labels sit in `uppercase` rows. DOM and Playwright `toHaveText` are `Live` / `Prototype` and `Challenge` / `Approach` / `Impact`. `innerText()` returns `LIVE`, `PROTOTYPE`, `CHALLENGE`, `APPROACH`, and `IMPACT`. Prefer `toHaveText`.
+- On `/projects`, status and case-study `dt` labels (`Role`, `Outcome`, `Challenge`, `Approach`, `Impact`) sit in `uppercase` rows. DOM and Playwright `toHaveText` are `Live` / `Prototype` and title-case labels; `innerText()` returns uppercase strings (`LIVE`, `PROTOTYPE`, `ROLE`, `OUTCOME`, `CHALLENGE`, `APPROACH`, `IMPACT`). Prefer `toHaveText`.
 - Filter buttons share names with category chips on each card. Use `getByRole("button", { name: "Client", exact: true })`, not `getByText("Client")`.
 - Count copy is singular for one match: `Showing 1 Studio project`. Do not assert `projects` on Studio.
 - `?category=` is case-sensitive. `client` or `CLIENT` parses as All.
 - `/projects` renders per request, so curl HTML already contains `Showing 8 of 8 projects` and eight `<article>` tags. That proves the catalog, not the chips. Filter changes and `aria-pressed` still need a hydrated browser.
-- Case study summary visible text is `Challenge, approach, and impact`. The title is in an `.sr-only` span inside the same element, so the accessible name includes `for {title}` and `getByText` with `exact: true` on the visible phrase fails. Match by substring.
+- Case study summary visible text is `Case study` above `Challenge, approach, and impact`. The title is in an `.sr-only` span inside that second line, so the accessible name includes `for {title}` and `getByText` with `exact: true` on `Challenge, approach, and impact` fails. Match by substring.
 - Project cards are whole-card links to other origins. Opening `Visit studio for Defendre Solutions (opens in new tab)` leaves this app. Stay on `/projects` for filter and case-study proof.
 - WebMCP `filter-projects` navigates to the same `?category=` URLs. Using the tool is not clicking the chip. Prove the chip or the typed URL.
 - Empty-state copy `Nothing in {category} right now.` only appears if a category has zero rows. The current catalog has at least one in each chip. Do not invent a fourth category.

@@ -8,6 +8,7 @@ Consent is the first-visit analytics bar on every page. A visitor reads the opti
 - `consent-decline` hides the bar and stores Decline.
 - `consent-accept` hides the bar and stores Accept.
 - `consent-persist` keeps the bar hidden after a reload in the same profile.
+- `consent-clearance` keeps the footer link above the unanswered bar on mobile (`390×844`) and tablet (`768×1024`) across `/`, `/about`, `/projects`, and `/contact`.
 
 ## How to get to it (user POV)
 
@@ -21,13 +22,14 @@ Preconditions:
 - Doctor reports `doctor: OK` for this `RUN_ID`.
 - `PLAYWRIGHT_TEST_BASE_URL` equals this run's `BASE_URL`.
 - Use a fresh browser context. A leftover `portfolio-analytics-consent` value hides the bar before you can prove it.
-- Viewport `1440×1000` for reading. `390×844` still shows the bar above the mobile dock.
+- Viewport `1440×1000` for reading. `390×844` shows the bar above the mobile dock, and both `390×844` and `768×1024` reserve extra bottom scroll space so the footer link stays above the unanswered bar.
 
 - **First visit.** Go to `/` with a new context. Run `await page.goto("/")`. Role `complementary`, name `Analytics consent`, becomes visible. The copy includes `Optional analytics (PostHog) help me see how this site is used.` Buttons `Accept` and `Decline` are visible.
 - **Decline.** Choose `Decline`. Run `page.getByRole("button", { name: "Decline" }).click()`. The complementary landmark is hidden. `localStorage` key `portfolio-analytics-consent` is `declined`.
-- **Accept.** In a fresh context on `/about`, choose `Accept`. The bar hides and the stored value is `accepted`.
-- **Persist.** Reload the same context. The bar stays hidden. A second complementary landmark named `Analytics consent` is not visible.
-- **Same bar, other routes.** Repeat the first-visit check on `/projects`, `/contact`, and `/this-page-does-not-exist`. There is no `e2e/` spec for this path. Drive the roles above.
+- **Accept.** In a fresh context on `/about`, choose `Accept`. Run `page.getByRole("button", { name: "Accept" }).click()`. The bar hides and the stored value is `accepted`.
+- **Persist.** Reload the same context (`await page.reload()`). The bar stays hidden and the `Analytics consent` complementary landmark is not visible.
+- **Footer clearance (scripted).** Run `npx playwright test e2e/visual-audit.spec.ts --project=chromium -g "analytics consent"`. Eight tests run across `/`, `/about`, `/projects`, and `/contact` at `390×844` and `768×1024`, asserting the first-visit bar is visible and the scrolled `footer a` link stays above it and clickable.
+- **Other routes and choice persistence.** `e2e/visual-audit.spec.ts` does not cover `/this-page-does-not-exist`, `1440×1000`, or Accept/Decline persistence (`localStorage` + reload). Drive those interactively with the roles above.
 - **Production host.** On `https://steve-defendre-portfolio.vercel.app/` the same first-visit bar is visible. Prefer Decline there. Local proof of unpublished work still uses this run's `BASE_URL`.
 - **Proof.** Save a first-visit screenshot and the stored value into `evidence/consent/`. Record which origin you drove.
 
@@ -39,3 +41,4 @@ Preconditions:
 - Local launch without `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST` still shows the bar. Accept hides it and does not load a tracker. Do not treat a missing PostHog network call as a failed click.
 - Production home injects a configured host into the static document. Site routes still show the same bar. Visitor proof is the hide and the stored value, not a PostHog request.
 - On `390×844` the bar sits above the mobile dock. Do not click Accept or Decline as a stand-in for Home, About, Projects, or Contact.
+- Extra bottom scroll clearance below `64rem` (`1024px`) applies only while the unanswered notice is visible; accepting or declining removes that padding.
