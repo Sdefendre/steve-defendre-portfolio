@@ -235,7 +235,8 @@ export function ContactComposer() {
       aria-busy={status === "preparing"}
       className="sm:rounded-[1.75rem] sm:border sm:border-[var(--border)] sm:bg-[var(--surface)] sm:p-6"
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <fieldset disabled={!hydrated} className="grid min-w-0 gap-4 disabled:opacity-80 md:grid-cols-2">
+        <legend className="sr-only">Email draft</legend>
         <Field
           label="Your name"
           required
@@ -334,7 +335,7 @@ export function ContactComposer() {
         >
           {(fieldProps) => <textarea rows={6} maxLength={MESSAGE_MAX_LENGTH} {...fieldProps} />}
         </Field>
-      </div>
+      </fieldset>
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
         <button
