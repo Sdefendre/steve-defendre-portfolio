@@ -125,6 +125,17 @@ describe('checkProofFreshness', () => {
     expect(failures).toEqual([expect.stringContaining(`its content matches ${path}`)])
   })
 
+  it('fails a branch-ref repo image even with a text pin, and passes it SHA-pinned', async () => {
+    const blob = (sha, path) => `https://github.com/${OWNER}/${REPO}/blob/${sha}/${path}?raw=true`
+    const path = 'docs/qa/after.png'
+    const prFiles = [{ filename: path, sha: 'cafe' }]
+    const branch = await check(`![After @ a1b2c3d](${blob('main', path)})`, { prFiles })
+    expect(branch.failures).toEqual([expect.stringContaining(`Image ${blob('main', path)} uses branch ref 'main' instead of a commit`)])
+    expect(branch.failures[0]).toContain('Recapture the After screenshot at head a1b2c3d')
+    const pinned = await check(`![After @ a1b2c3d](${blob(HEAD, path)})`, { prFiles })
+    expect(pinned.failures).toEqual([])
+  })
+
   it('ignores PRs without an After image', async () => {
     expect((await check('No UI here.')).failures).toEqual([])
   })
