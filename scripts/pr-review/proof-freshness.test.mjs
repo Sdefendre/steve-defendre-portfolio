@@ -32,6 +32,7 @@ function check(body, options = {}) {
   })
 }
 
+const blob = (sha, path) => `https://github.com/${OWNER}/${REPO}/blob/${sha}/${path}?raw=true`
 const raw = (sha, path) => `https://raw.githubusercontent.com/${OWNER}/${REPO}/${sha}/${path}`
 const attachment = (id) => `https://github.com/user-attachments/assets/${id}`
 
@@ -43,6 +44,16 @@ describe('pins', () => {
     expect(pinFromUrl(raw('main', 'a.png'))).toBeNull()
     expect(pinFromText('After @ a1b2c3d')).toBe('a1b2c3d')
     expect(pinFromText('After desktop')).toBeNull()
+  })
+})
+
+describe('findBeforeAfterImages', () => {
+  it('keeps a Before heading pin out of an After labeled by alt text', () => {
+    const label = '### Before @ a1b2c3d'
+    const body = `${label}\n![desktop](${attachment('aaa')})\n![After](${attachment('bbb')})`
+    const [before, after] = findBeforeAfterImages(body, OWNER, REPO)
+    expect(before.context).toContain(label)
+    expect(after.context).not.toContain(label)
   })
 })
 
@@ -126,7 +137,6 @@ describe('checkProofFreshness', () => {
   })
 
   it('fails a branch-ref repo image even with a text pin, and passes it SHA-pinned', async () => {
-    const blob = (sha, path) => `https://github.com/${OWNER}/${REPO}/blob/${sha}/${path}?raw=true`
     const path = 'docs/qa/after.png'
     const prFiles = [{ filename: path, sha: 'cafe' }]
     const branch = await check(`![After @ a1b2c3d](${blob('main', path)})`, { prFiles })
@@ -134,6 +144,56 @@ describe('checkProofFreshness', () => {
     expect(branch.failures[0]).toContain('Recapture the After screenshot at head a1b2c3d')
     const pinned = await check(`![After @ a1b2c3d](${blob(HEAD, path)})`, { prFiles })
     expect(pinned.failures).toEqual([])
+  })
+
+  it('accepts a Before at its own base path when the After replaces it', async () => {
+    const path = 'docs/qa/page.png'
+    const body = `![Before](${blob(OLD, path)})\n![After](${blob(HEAD, path)})`
+    const { failures } = await check(body, {
+      pinnedBlobs: { [`${OLD}:${path}`]: 'original' },
+      prFiles: [{ filename: path, sha: 'replacement' }],
+      tree: [{ path, sha: 'original' }],
+    })
+    expect(failures).toEqual([])
+  })
+
+  it('still fails a Before whose content matches a different base path', async () => {
+    const path = 'docs/qa/page.png'
+    const body = `![Before](${blob(OLD, path)})\n![After @ a1b2c3d](${attachment('bbb')})`
+    const { failures } = await check(body, {
+      pinnedBlobs: { [`${OLD}:${path}`]: 'original' },
+      tree: [
+        { path, sha: 'original' },
+        { path: 'docs/qa/other.png', sha: 'original' },
+      ],
+    })
+    expect(failures).toEqual([expect.stringContaining('its content matches docs/qa/other.png')])
+  })
+
+  it('keeps the After rules when a Before shares its revision and path', async () => {
+    const path = 'docs/qa/page.png'
+    const tree = [{ path, sha: 'original' }]
+    const same = blob(HEAD, path)
+    const shared = await check(`![After](${same})\n![Before](${same})`, { tree })
+    expect(shared.failures).toEqual([expect.stringContaining('it was not added by this PR')])
+    const onMain = await check(`![After](${same})\n![Before](${blob('main', path)})`, { tree })
+    expect(onMain.failures).toEqual([expect.stringContaining('it was not added by this PR')])
+  })
+
+  it('allows a branch-ref Before, with or without a pinned After', async () => {
+    const path = 'docs/qa/before.png'
+    const before = `![Before](${blob('main', path)})`
+    const tree = [{ path, sha: 'original' }]
+    expect((await check(before, { tree })).failures).toEqual([])
+    const body = `${before}\n![After @ a1b2c3d](${attachment('bbb')})`
+    expect((await check(body, { tree })).failures).toEqual([])
+  })
+
+  it('does not let an unpinned After borrow a Before label pin', async () => {
+    const body = `### Before @ a1b2c3d\n![desktop](${attachment('aaa')})\n![After](${attachment('bbb')})`
+    expect((await check(body)).failures).toEqual([
+      expect.stringContaining(`After image ${attachment('bbb')} is not pinned`),
+    ])
   })
 
   it('ignores PRs without an After image', async () => {
