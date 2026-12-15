@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { checkProofFreshness, pinFromText, pinFromUrl } from './proof-freshness.mjs'
-import { evaluate, findBeforeAfterImages } from './ui-screenshots.mjs'
+import { evaluate, findBeforeAfterImages, inspect } from './ui-screenshots.mjs'
 
 const OWNER = 'Sdefendre'
 const REPO = 'steve-defendre-portfolio'
@@ -14,8 +14,12 @@ const fixture = (n) =>
   JSON.parse(readFileSync(new URL(`./fixtures/pr-${n}.json`, import.meta.url), 'utf8'))
 
 function check(body, options = {}) {
+  return checkImages(findBeforeAfterImages(body, OWNER, REPO), options)
+}
+
+function checkImages(images, options) {
   return checkProofFreshness({
-    images: findBeforeAfterImages(body, OWNER, REPO),
+    images,
     headSha: options.headSha ?? HEAD,
     pullNumber: options.pullNumber ?? 900,
     owner: OWNER,
@@ -157,10 +161,14 @@ describe('checkProofFreshness', () => {
     expect(failures).toEqual([])
   })
 
-  it('still fails a Before whose content matches a different base path', async () => {
+  it.each([OLD, HEAD, null])('fails a Before copied from another path (ref %s)', async (ref) => {
     const path = 'docs/qa/page.png'
-    const body = `![Before](${blob(OLD, path)})\n![After @ a1b2c3d](${attachment('bbb')})`
-    const { failures } = await check(body, {
+    // The portfolio parser only accepts hosted URLs. Exercise relative paths in the shared checker.
+    const images = [
+      { kind: 'before', url: ref ? blob(ref, path) : path },
+      { kind: 'after', url: attachment('bbb'), context: ['After @ a1b2c3d'] },
+    ]
+    const { failures } = await checkImages(images, {
       pinnedBlobs: { [`${OLD}:${path}`]: 'original' },
       tree: [
         { path, sha: 'original' },
@@ -176,17 +184,68 @@ describe('checkProofFreshness', () => {
     const same = blob(HEAD, path)
     const shared = await check(`![After](${same})\n![Before](${same})`, { tree })
     expect(shared.failures).toEqual([expect.stringContaining('it was not added by this PR')])
-    const onMain = await check(`![After](${same})\n![Before](${blob('main', path)})`, { tree })
+    const onMain = await check(`![After](${same})\n![Before](${blob('main', path)})`, {
+      tree,
+      pinnedBlobs: { [`main:${path}`]: 'original' },
+    })
     expect(onMain.failures).toEqual([expect.stringContaining('it was not added by this PR')])
   })
 
-  it('allows a branch-ref Before, with or without a pinned After', async () => {
+  it('allows a unique branch-ref Before in a README PR, with or without a pinned After', async () => {
     const path = 'docs/qa/before.png'
-    const before = `![Before](${blob('main', path)})`
-    const tree = [{ path, sha: 'original' }]
-    expect((await check(before, { tree })).failures).toEqual([])
+    const before = `![Before](${blob('evidence', path)})`
+    const options = {
+      prFiles: [{ filename: 'README.md', sha: 'updated' }],
+      pinnedBlobs: { [`evidence:${path}`]: 'unique' },
+      tree: [{ path: 'docs/qa/other.png', sha: 'original' }],
+    }
+    expect((await check(before, options)).failures).toEqual([])
     const body = `${before}\n![After @ a1b2c3d](${attachment('bbb')})`
-    expect((await check(body, { tree })).failures).toEqual([])
+    expect((await check(body, options)).failures).toEqual([])
+  })
+
+  it('rejects a branch Before copied from another base path outside the PR diff', async () => {
+    const path = 'docs/qa/pr-900/before.png'
+    const body = `![Before](${blob('evidence', path)})\n![After @ a1b2c3d](${attachment('bbb')})`
+    const { failures } = await check(body, {
+      pinnedBlobs: { [`evidence:${path}`]: 'copy' },
+      tree: [{ path: 'docs/qa/pr-850/after.png', sha: 'copy' }],
+    })
+    expect(failures).toEqual([
+      expect.stringContaining('its content matches docs/qa/pr-850/after.png'),
+    ])
+  })
+
+  it('checks the main Before independently of a replacement at head', async () => {
+    const path = 'docs/qa/page.png'
+    const body = `![Before](${blob('main', path)})\n![After @ a1b2c3d](${attachment('bbb')})`
+    const options = {
+      prFiles: [{ filename: path, sha: 'replacement' }],
+      pinnedBlobs: { [`main:${path}`]: 'original' },
+    }
+    const other = 'docs/qa/other.png'
+    const fresh = await check(body, {
+      ...options,
+      tree: [
+        { path, sha: 'original' },
+        { path: other, sha: 'replacement' },
+      ],
+    })
+    expect(fresh.failures).toEqual([])
+    const copy = await check(body, { ...options, tree: [{ path: other, sha: 'original' }] })
+    expect(copy.failures).toEqual([expect.stringContaining(`its content matches ${other}`)])
+  })
+
+  it('fails closed for an unresolved slashed branch even without an After', async () => {
+    const { failures } = await check(`![Before](${blob('feature/one', 'docs/qa/before.png')})`)
+    expect(failures).toEqual([expect.stringMatching(/could not resolve Before image.*before.png/i)])
+  })
+
+  it('skips rejected branch Afters when another After has a valid pin', async () => {
+    const path = 'docs/qa/after.png'
+    const body = `![After](${blob('main', path)})\n![After @ a1b2c3d](${attachment('bbb')})`
+    const { failures } = await check(body, { tree: [{ path, sha: 'original' }] })
+    expect(failures).toEqual([expect.stringContaining("uses branch ref 'main'")])
   })
 
   it('does not let an unpinned After borrow a Before label pin', async () => {
@@ -196,7 +255,14 @@ describe('checkProofFreshness', () => {
     ])
   })
 
-  it('ignores PRs without an After image', async () => {
+  it('does not let an After borrow a Before table header pin', async () => {
+    const body = `| Before @ a1b2c3d |\n| --- |\n| ![Before](${attachment('aaa')}) ![After](${attachment('bbb')}) |`
+    expect((await check(body)).failures).toEqual([
+      expect.stringContaining(`After image ${attachment('bbb')} is not pinned`),
+    ])
+  })
+
+  it('ignores PRs without proof images', async () => {
     expect((await check('No UI here.')).failures).toEqual([])
   })
 
@@ -207,9 +273,82 @@ describe('checkProofFreshness', () => {
   })
 })
 
+describe('inspect', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  function inspectBody(body) {
+    vi.stubGlobal('fetch', async (url) => {
+      const { pathname } = new URL(url)
+      if (pathname.endsWith('/pulls/900')) {
+        return Response.json({
+          number: 900,
+          body,
+          head: { sha: 'a1b2c3d' },
+          base: { sha: '1234567' },
+          labels: [],
+        })
+      }
+      if (pathname.endsWith('/pulls/900/files'))
+        return Response.json([{ filename: 'src/app/page.tsx' }])
+      if (pathname.endsWith('/pulls')) return Response.json([])
+      if (pathname.endsWith('/git/trees/1234567')) return Response.json({ tree: [] })
+      if (pathname.endsWith('/compare/0f1e2d3...a1b2c3d')) {
+        return Response.json({
+          status: 'ahead',
+          files: [
+            {
+              status: 'renamed',
+              filename: 'docs/evidence/old-page.tsx',
+              previous_filename: 'src/app/page.tsx',
+            },
+          ],
+        })
+      }
+      if (pathname.endsWith('/contents/docs/qa/before.png'))
+        return new Response(null, { status: 404 })
+      throw new Error(`Unexpected request for ${pathname}`)
+    })
+    return inspect({
+      token: 'unused',
+      repository: `${OWNER}/${REPO}`,
+      pullNumber: 900,
+    })
+  }
+
+  it('reports a missing Before branch file as a check failure', async () => {
+    const result = await inspectBody(
+      `![Before](${blob('missing', 'docs/qa/before.png')})\n![After @ a1b2c3d](${attachment('bbb')})`
+    )
+    expect(result.status).toBe('fail')
+    expect(result.message).toMatch(/could not resolve Before image.*before.png.*missing.*404/i)
+  })
+
+  it('rejects an older pin when a rename moves code into a proof directory', async () => {
+    const result = await inspectBody(
+      `![Before](${attachment('aaa')})\n![After @ 0f1e2d3](${attachment('bbb')})`
+    )
+    expect(result.status).toBe('fail')
+    expect(result.message).toContain('has code changes after it (src/app/page.tsx)')
+  })
+})
+
 describe('real PR fixtures', () => {
   const checkFixture = (pr, body = pr.body) =>
-    check(body, { headSha: pr.headSha, pullNumber: pr.number, compare: pr.compare, prFiles: pr.prFiles, tree: pr.baseTreeImages })
+    check(body, {
+      headSha: pr.headSha,
+      pullNumber: pr.number,
+      compare: pr.compare,
+      prFiles: pr.prFiles,
+      // Unchanged paths have the same blob at the pin and at head.
+      pinnedBlobs: Object.fromEntries(
+        Object.entries(pr.compare).flatMap(([pin, diff]) =>
+          pr.prFiles
+            .filter(({ filename }) => !diff.files.includes(filename))
+            .map(({ filename, sha }) => [`${pin}:${filename}`, sha])
+        )
+      ),
+      tree: pr.baseTreeImages,
+    })
 
   it('fails #122: After pinned to 4bb4fec, app code changed before head 3b5c125', async () => {
     const pr = fixture(122)
