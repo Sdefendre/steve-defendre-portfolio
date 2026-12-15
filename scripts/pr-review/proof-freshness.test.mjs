@@ -161,6 +161,44 @@ describe('checkProofFreshness', () => {
     expect(failures).toEqual([])
   })
 
+  describe('Before at its own base path', () => {
+    const path = 'docs/qa/before.png'
+    const tree = [{ path, sha: 'original' }]
+    const body = (url) => `![Before](${url})\n![After @ a1b2c3d](${attachment('bbb')})`
+    const removed = { filename: path, status: 'removed', sha: 'original' }
+    const renamed = { ...removed, status: 'renamed', previous_filename: path, filename: 'new.png' }
+
+    describe.each([removed, renamed])('$status path', (file) => {
+      it.each([blob(HEAD, path), path])('rejects %s at head', async (url) => {
+        const images = [
+          { kind: 'before', url },
+          { kind: 'after', url: attachment('bbb'), context: ['After @ a1b2c3d'] },
+        ]
+        const { failures } = await checkImages(images, { prFiles: [file], tree })
+        expect(failures).toEqual([expect.stringContaining('removed or renamed')])
+        expect(failures[0]).toContain(url)
+      })
+
+      it('accepts the same path pinned to base', async () => {
+        const { failures } = await check(body(blob(OLD, path)), {
+          prFiles: [file],
+          pinnedBlobs: { [`${OLD}:${path}`]: 'original' },
+          tree,
+        })
+        expect(failures).toEqual([])
+      })
+
+      it('uses the new head blob when the path is added back', async () => {
+        const prFiles = [file, { filename: path, status: 'added', sha: 'replacement' }]
+        expect((await check(body(blob(HEAD, path)), { prFiles, tree })).failures).toEqual([])
+      })
+    })
+
+    it('accepts an unchanged path pinned to head', async () => {
+      expect((await check(body(blob(HEAD, path)), { tree })).failures).toEqual([])
+    })
+  })
+
   it.each([OLD, HEAD, null])('fails a Before copied from another path (ref %s)', async (ref) => {
     const path = 'docs/qa/page.png'
     // The portfolio parser only accepts hosted URLs. Exercise relative paths in the shared checker.
@@ -177,6 +215,21 @@ describe('checkProofFreshness', () => {
     })
     expect(failures).toEqual([expect.stringContaining('its content matches docs/qa/other.png')])
   })
+
+  it.each([false, true])(
+    'rejects a deleted After when base moved the file (shared URL: %s)',
+    async (shared) => {
+      const path = 'page.png'
+      const url = blob(HEAD, path)
+      const before = shared ? url : attachment('aaa')
+      const { failures } = await check(`![Before](${before})\n![After](${url})`, {
+        prFiles: [{ filename: path, status: 'removed', sha: 'original' }],
+        tree: [{ path: 'archived.png', sha: 'original' }],
+      })
+      expect(failures).toEqual([expect.stringContaining(`After image ${url}`)])
+      expect(failures[0]).toContain('Recapture the After screenshot at head a1b2c3d')
+    }
+  )
 
   it('keeps the After rules when a Before shares its revision and path', async () => {
     const path = 'docs/qa/page.png'
@@ -307,7 +360,7 @@ describe('checkProofFreshness', () => {
 describe('inspect', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  function inspectBody(body) {
+  function inspectBody(body, files = [], tree = []) {
     vi.stubGlobal('fetch', async (url) => {
       const { pathname, searchParams } = new URL(url)
       if (pathname.endsWith('/pulls/900')) {
@@ -320,9 +373,9 @@ describe('inspect', () => {
         })
       }
       if (pathname.endsWith('/pulls/900/files'))
-        return Response.json([{ filename: 'src/app/page.tsx' }])
+        return Response.json([{ filename: 'src/app/page.tsx' }, ...files])
       if (pathname.endsWith('/pulls')) return Response.json([])
-      if (pathname.endsWith('/git/trees/1234567')) return Response.json({ tree: [] })
+      if (pathname.endsWith('/git/trees/1234567')) return Response.json({ tree })
       if (pathname.endsWith('/compare/0f1e2d3...a1b2c3d')) {
         return Response.json({
           status: 'ahead',
@@ -346,6 +399,30 @@ describe('inspect', () => {
       pullNumber: 900,
     })
   }
+
+  it('preserves removed paths and rename sources in pull request files', async () => {
+    const files = [
+      { filename: 'new.png', previous_filename: 'old.png', status: 'renamed', sha: 'abc' },
+      { filename: 'deleted.png', status: 'removed', sha: 'def' },
+    ]
+    const tree = [{ path: 'old.png', sha: 'abc' }, { path: 'deleted.png', sha: 'def' }]
+    const before = tree.map(({ path }) => `![Before](${blob('a1b2c3d', path)})`).join('\n')
+    const result = await inspectBody(`${before}\n![After @ a1b2c3d](${attachment('bbb')})`, files, tree)
+    expect(result.status).toBe('fail')
+    for (const { path } of tree) {
+      expect(result.message).toContain(`points at ${path}, which this PR removed or renamed`)
+    }
+  })
+
+  it('rejects a head-pinned After at the old path of a renamed proof', async () => {
+    const url = blob('a1b2c3d', 'page.png')
+    const result = await inspectBody(
+      `![Before](${attachment('aaa')})\n![After](${url})`,
+      [{ filename: 'new.png', previous_filename: 'page.png', status: 'renamed', sha: 'original' }]
+    )
+    expect(result.status).toBe('fail')
+    expect(result.message).toContain('removed or renamed')
+  })
 
   it('tries a longer Before ref after a 404 from the first split', async () => {
     const result = await inspectBody(

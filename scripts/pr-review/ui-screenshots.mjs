@@ -104,7 +104,7 @@ export async function inspect({ token, repository, pullNumber }) {
     pullNumber: pull.number,
     owner,
     repo,
-    prFiles: files.map((f) => ({ filename: f.filename, sha: f.sha })),
+    prFiles: files,
     compare: async (from, to) => {
       const c = await githubJson(`${base}/compare/${from}...${to}`, token)
       return {
