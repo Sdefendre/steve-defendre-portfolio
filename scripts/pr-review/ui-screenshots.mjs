@@ -47,10 +47,14 @@ export function findBeforeAfterImages(body, owner, repo) {
     for (const { url, alt, index } of imgs) {
       if (!hosted(url, owner, repo)) continue
       const column = (row && header?.[line.slice(0, index).split('|').length - 1]) || ''
+      const columnKinds = both(column)
       let ks = both(alt)
-      if (!ks.length) ks = both(column)
+      if (!ks.length) ks = columnKinds
       if (!ks.length && label) ks = [label]
-      ks.forEach((k) => found.push({ url, kind: k, context: [alt, column, label ? labelLine : ''] }))
+      ks.forEach((k) => {
+        const context = [alt, !columnKinds.length || columnKinds.includes(k) ? column : '', label === k ? labelLine : '']
+        found.push({ url, kind: k, context })
+      })
     }
   }
   return found
@@ -100,10 +104,15 @@ export async function inspect({ token, repository, pullNumber }) {
     pullNumber: pull.number,
     owner,
     repo,
-    prFiles: files.map((f) => ({ filename: f.filename, sha: f.sha })),
+    prFiles: files,
     compare: async (from, to) => {
       const c = await githubJson(`${base}/compare/${from}...${to}`, token)
-      return { status: c.status, files: (c.files ?? []).map((f) => f.filename) }
+      return {
+        status: c.status,
+        files: (c.files ?? []).flatMap(({ filename, previous_filename }) =>
+          previous_filename ? [filename, previous_filename] : [filename]
+        ),
+      }
     },
     // Most recent 200 PRs, any state.
     listOtherPullBodies: () => githubPaginate(`${base}/pulls?state=all&sort=created&direction=desc`, token, 2),

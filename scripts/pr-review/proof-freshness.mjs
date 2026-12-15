@@ -96,7 +96,7 @@ function recaptureHint(headSha) {
  * @param {number} input.pullNumber
  * @param {string} input.owner
  * @param {string} input.repo
- * @param {Array<{filename: string, sha?: string}>} [input.prFiles]  files this PR changes (blob sha at head)
+ * @param {Array<{filename: string, sha?: string, status?: string, previous_filename?: string}>} [input.prFiles]
  * @param {(base: string, head: string) => Promise<{status: string, files: string[]}>} input.compare
  * @param {() => Promise<Array<{number: number, body: string|null}>>} input.listOtherPullBodies
  * @param {(ref: string, path: string) => Promise<string|undefined>} input.getPinnedBlob
@@ -109,8 +109,10 @@ export async function checkProofFreshness(input) {
   const head = String(headSha).toLowerCase()
   const failures = []
   // A branch ref shows whatever the branch holds now, not the commit the label pins.
+  // Only Afters prove the change; a Before may show the base branch as it is.
   const branchRefs = new Set()
   for (const image of images) {
+    if (image.kind !== 'after') continue
     const ref = githubRef(image.url, owner, repo)?.ref
     if (ref === undefined || SHA.test(ref)) continue
     branchRefs.add(image)
@@ -175,21 +177,72 @@ export async function checkProofFreshness(input) {
   }
 
   // b2) Recycled content: a committed proof image that is a byte copy of a file already at base.
-  const changed = new Map(prFiles.map((file) => [file.filename, file.sha]))
+  // An After keeps the full rule and wins a revision:path shared with a Before. A Before may be
+  // its own path's base file (updating a proof image), but not a copy of another base file.
+  const changed = new Map()
+  const goneAtHead = new Set()
+  for (const { filename, sha, status, previous_filename } of prFiles) {
+    if (status === 'removed') goneAtHead.add(filename)
+    else changed.set(filename, sha)
+    if (status === 'renamed' && previous_filename) goneAtHead.add(previous_filename)
+  }
   const committed = new Map()
-  for (const { url } of images) {
-    const path = repoPathFromUrl(url, owner, repo)
+  for (const image of images) {
+    if (branchRefs.has(image)) continue
+    const { url, kind } = image
+    const hosted = githubRef(url, owner, repo)
+    const path = hosted?.path ?? repoPathFromUrl(url, owner, repo)
     if (!path) continue
-    const pin = pinFromUrl(url)
-    const revision = pin && !head.startsWith(pin) ? pin : head
-    committed.set(`${revision}:${path}`, { path, revision })
+    const ref = hosted?.ref
+    const pin = ref && SHA.test(ref) ? ref.toLowerCase() : null
+    const revision = pin && head.startsWith(pin) ? head : pin || ref || head
+    const key = `${revision}:${path}`
+    if (kind === 'before' && committed.has(key)) continue
+    committed.set(key, { path, revision, kind, url, branch: Boolean(ref && !pin) })
   }
   if (committed.size) {
     const tree = (await input.getBaseTree()).filter((entry) => entry.type !== 'tree')
-    for (const { path, revision } of committed.values()) {
-      const sha = revision === head ? changed.get(path) : await input.getPinnedBlob(revision, path)
+    for (const entry of committed.values()) {
+      const { revision, kind, url, branch } = entry
+      let { path } = entry
+      let sha
+      let lookupError
+      if (revision === head) {
+        sha = changed.get(path)
+        if (!sha && goneAtHead.has(path)) {
+          const problem = `image ${url} points at ${path}, which this PR removed or renamed.`
+          failures.push(
+            kind === 'before'
+              ? `Before ${problem} Pin it to the base commit or recapture it.`
+              : `After ${problem} ${recaptureHint(head)}`
+          )
+          continue
+        }
+        if (!sha && kind === 'before') sha = tree.find((entry) => entry.path === path)?.sha
+      } else if (kind === 'after') {
+        sha = await input.getPinnedBlob(revision, path)
+      } else {
+        // A branch may span several URL segments (codex/x or refs/heads/main).
+        const parts = branch ? [revision, ...path.split('/')] : [revision, path]
+        for (let i = 1; i < parts.length && !sha; i += 1) {
+          const candidatePath = parts.slice(i).join('/')
+          try {
+            sha = await input.getPinnedBlob(parts.slice(0, i).join('/'), candidatePath)
+            if (sha) path = candidatePath
+          } catch (error) {
+            lookupError ??= error
+          }
+        }
+      }
+      if (!sha && kind === 'before') {
+        const reason = lookupError?.message ? ` ${lookupError.message}` : ''
+        failures.push(
+          `Could not resolve Before image ${url}. Check the path and use a commit-pinned URL.${reason}`
+        )
+        continue
+      }
       const copy = sha
-        ? tree.find((entry) => entry.sha === sha)
+        ? tree.find((entry) => entry.sha === sha && (kind === 'after' || entry.path !== path))
         : tree.find((entry) => entry.path === path)
       if (copy) {
         const what = sha ? `its content matches ${copy.path}` : `it was not added by this PR`
