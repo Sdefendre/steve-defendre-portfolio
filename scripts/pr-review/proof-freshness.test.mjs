@@ -1,0 +1,174 @@
+// @vitest-environment node
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { checkProofFreshness, pinFromText, pinFromUrl } from './proof-freshness.mjs'
+import { evaluate, findBeforeAfterImages } from './ui-screenshots.mjs'
+
+const OWNER = 'Sdefendre'
+const REPO = 'steve-defendre-portfolio'
+const HEAD = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678'
+const OLD = '0f1e2d3c4b5a69788796a5b4c3d2e1f001234567'
+
+// Real PR data captured from the GitHub API (base tree trimmed to image files).
+const fixture = (n) =>
+  JSON.parse(readFileSync(new URL(`./fixtures/pr-${n}.json`, import.meta.url), 'utf8'))
+
+function check(body, options = {}) {
+  return checkProofFreshness({
+    images: findBeforeAfterImages(body, OWNER, REPO),
+    headSha: options.headSha ?? HEAD,
+    pullNumber: options.pullNumber ?? 900,
+    owner: OWNER,
+    repo: REPO,
+    prFiles: options.prFiles ?? [],
+    compare: async (base) => {
+      const result = options.compare?.[base]
+      if (!result) throw new Error('404')
+      return result
+    },
+    listOtherPullBodies: async () => options.others ?? [],
+    getPinnedBlob: async (ref, path) => options.pinnedBlobs?.[`${ref}:${path}`],
+    getBaseTree: async () => options.tree ?? [],
+  })
+}
+
+const raw = (sha, path) => `https://raw.githubusercontent.com/${OWNER}/${REPO}/${sha}/${path}`
+const attachment = (id) => `https://github.com/user-attachments/assets/${id}`
+
+describe('pins', () => {
+  it('reads SHAs from blob, raw and raw.githubusercontent paths, not branch names', () => {
+    expect(pinFromUrl(`https://github.com/o/r/blob/${HEAD}/a.png?raw=true`)).toBe(HEAD)
+    expect(pinFromUrl(`https://github.com/o/r/raw/${OLD}/a.png`)).toBe(OLD)
+    expect(pinFromUrl(raw(OLD, 'a.png'))).toBe(OLD)
+    expect(pinFromUrl(raw('main', 'a.png'))).toBeNull()
+    expect(pinFromText('After @ a1b2c3d')).toBe('a1b2c3d')
+    expect(pinFromText('After desktop')).toBeNull()
+  })
+})
+
+describe('checkProofFreshness', () => {
+  it('passes an After pinned at head, by URL, label or table header', async () => {
+    expect((await check(`![Before](${attachment('aaa')})\n![After](${raw(HEAD, 'docs/qa/after.png')})`)).failures).toEqual([])
+    expect((await check(`![Before](${attachment('aaa')})\nAfter @ a1b2c3d\n![desktop](${attachment('bbb')})`)).failures).toEqual([])
+    const table = `| Before | After @ a1b2c3d |\n| --- | --- |\n| ![x](${attachment('aaa')}) | ![y](${attachment('bbb')}) |`
+    expect((await check(table)).failures).toEqual([])
+  })
+
+  it('fails an After pinned to an older commit followed by code changes', async () => {
+    const { failures } = await check(`![After](${raw(OLD, 'docs/qa/after.png')})`, {
+      compare: { [OLD]: { status: 'ahead', files: ['docs/qa/after.png', 'public/project-previews/new.webp'] } },
+    })
+    expect(failures).toHaveLength(1)
+    expect(failures[0]).toContain('pinned to 0f1e2d3 but head is a1b2c3d')
+    expect(failures[0]).toContain('public/project-previews/new.webp')
+    expect(failures[0]).toContain("Recapture the After screenshot at head a1b2c3d, upload it, and put the SHA in the label (e.g. 'After @ a1b2c3d')")
+  })
+
+  it('accepts an ancestor pin followed only by proof-file commits', async () => {
+    const { failures } = await check(`![After](${raw(OLD, 'docs/qa/after.png')})`, {
+      compare: { [OLD]: { status: 'ahead', files: ['docs/qa/after.png', 'docs/evidence/notes.md'] } },
+    })
+    expect(failures).toEqual([])
+  })
+
+  it('fails a pin that is not an ancestor of head, or unknown', async () => {
+    const diverged = await check(`![After](${raw(OLD, 'a.png')})`, { compare: { [OLD]: { status: 'diverged', files: [] } } })
+    expect(diverged.failures[0]).toContain('is not an ancestor of head')
+    expect((await check(`![After](${raw(OLD, 'a.png')})`)).failures[0]).toContain('could not be compared with head')
+  })
+
+  it('fails an After with no pin', async () => {
+    const { failures } = await check(`![Before](${attachment('aaa')})\n![After](${attachment('bbb')})`)
+    expect(failures).toEqual([expect.stringContaining(`After image ${attachment('bbb')} is not pinned`)])
+  })
+
+  it('fails an image URL already used in another PR body', async () => {
+    const { failures } = await check(`![Before](${attachment('aaa')})\n![After @ a1b2c3d](${attachment('bbb')})`, {
+      others: [
+        { number: 900, body: attachment('aaa') },
+        { number: 812, body: `old proof ![After](${attachment('bbb')})` },
+      ],
+    })
+    expect(failures).toEqual([expect.stringContaining(`Image ${attachment('bbb')} is recycled: it already appears in PR #812`)])
+  })
+
+  it('fails a committed image whose blob SHA matches a different file at base', async () => {
+    const body = `![After](${raw(HEAD, 'docs/qa/pr-900/after.png')})`
+    const { failures } = await check(body, {
+      prFiles: [{ filename: 'docs/qa/pr-900/after.png', sha: 'feed' }],
+      tree: [{ path: 'docs/qa/pr-850/after.png', sha: 'feed' }],
+    })
+    expect(failures).toEqual([expect.stringContaining('its content matches docs/qa/pr-850/after.png')])
+    const fresh = await check(body, {
+      prFiles: [{ filename: 'docs/qa/pr-900/after.png', sha: 'cafe' }],
+      tree: [{ path: 'docs/qa/pr-850/after.png', sha: 'feed' }],
+    })
+    expect(fresh.failures).toEqual([])
+  })
+
+  it('matches image destinations without matching a shared filename suffix', async () => {
+    const body = `![After](${raw(HEAD, 'after.png')})`
+    const unrelated = { number: 812, body: `![After](${raw(HEAD, 'docs/evidence/pr-812/after.png')})` }
+    expect((await check(body, { others: [unrelated] })).failures).toEqual([])
+    const reused = { number: 813, body: `<img src="${raw(HEAD, 'after.png')}#proof" alt="Proof">` }
+    expect((await check(body, { others: [unrelated, reused] })).failures).toEqual([expect.stringContaining('already appears in PR #813')])
+  })
+
+  it('checks the pinned blob when the head replaces an image already on base', async () => {
+    const path = 'docs/qa/after.png'
+    const { failures } = await check(`![After](${raw(OLD, path)})`, {
+      compare: { [OLD]: { status: 'ahead', files: [path] } },
+      pinnedBlobs: { [`${OLD}:${path}`]: 'original' },
+      prFiles: [{ filename: path, sha: 'replacement' }],
+      tree: [{ path, sha: 'original' }],
+    })
+    expect(failures).toEqual([expect.stringContaining(`its content matches ${path}`)])
+  })
+
+  it('fails a branch-ref repo image even with a text pin, and passes it SHA-pinned', async () => {
+    const blob = (sha, path) => `https://github.com/${OWNER}/${REPO}/blob/${sha}/${path}?raw=true`
+    const path = 'docs/qa/after.png'
+    const prFiles = [{ filename: path, sha: 'cafe' }]
+    const branch = await check(`![After @ a1b2c3d](${blob('main', path)})`, { prFiles })
+    expect(branch.failures).toEqual([expect.stringContaining(`Image ${blob('main', path)} uses branch ref 'main' instead of a commit`)])
+    expect(branch.failures[0]).toContain('Recapture the After screenshot at head a1b2c3d')
+    const pinned = await check(`![After @ a1b2c3d](${blob(HEAD, path)})`, { prFiles })
+    expect(pinned.failures).toEqual([])
+  })
+
+  it('ignores PRs without an After image', async () => {
+    expect((await check('No UI here.')).failures).toEqual([])
+  })
+
+  it('keeps failing UI PRs that lack Before/After', () => {
+    const result = evaluate({ files: ['src/app/page.tsx'], body: `![After @ a1b2c3d](${attachment('bbb')})`, labels: [], owner: OWNER, repo: REPO })
+    expect(result.status).toBe('fail')
+    expect(result.message).toContain('missing: Before')
+  })
+})
+
+describe('real PR fixtures', () => {
+  const checkFixture = (pr, body = pr.body) =>
+    check(body, { headSha: pr.headSha, pullNumber: pr.number, compare: pr.compare, prFiles: pr.prFiles, tree: pr.baseTreeImages })
+
+  it('fails #122: After pinned to 4bb4fec, app code changed before head 3b5c125', async () => {
+    const pr = fixture(122)
+    expect(evaluate({ files: pr.files, body: pr.body, labels: [], owner: OWNER, repo: REPO }).status).toBe('pass')
+    const { failures } = await checkFixture(pr)
+    expect(failures).toHaveLength(1)
+    expect(failures[0]).toContain('after-pr122-contact-overflow-1280.png is stale: pinned to 4bb4fec but head is 3b5c125')
+    expect(failures[0]).toContain('has code changes after it (')
+  })
+
+  it('passes #122 rebuilt with its After pinned at its real head', async () => {
+    const pr = fixture(122)
+    const body = pr.body.split('4bb4fec7fedd1849b3a96065435715e0ea16ad38').join(pr.headSha)
+    expect((await checkFixture(pr, body)).failures).toEqual([])
+  })
+
+  it('passes #170: After pinned at its real head e244110', async () => {
+    const pr = fixture(170)
+    expect(evaluate({ files: pr.files, body: pr.body, labels: [], owner: OWNER, repo: REPO }).status).toBe('pass')
+    expect((await checkFixture(pr)).failures).toEqual([])
+  })
+})
