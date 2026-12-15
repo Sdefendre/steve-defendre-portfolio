@@ -1,0 +1,400 @@
+{
+  "number": 170,
+  "headSha": "e2441108c721f2828aa80fb8af36bde75ab8b2e6",
+  "baseSha": "9cd11a9fbfb75ca656855dab8f18033968eb5d7a",
+  "body": "## Bug and reproduction\n\nOpen any of the four public pages in a fresh context at 768×1024. Leave analytics consent unanswered, scroll to the end and focus the Defendre Solutions footer link. On `9cd11a9` the banner intercepted the center of the link. On `/contact`, the link ended at y=945 and the notice began at y=862. The same geometry check failed on all four pages.\n\n## Cause and fix\n\nAt 48rem the mobile dock goes away. The extra footer and scroll padding went away with it, even though the centered consent notice still overlapped both footer columns.\n\nKeep 11rem clear while the notice is visible from 48rem to below 64rem. At the default size that covers a 138px notice and 24px bottom offset with 14px to spare. Preserve the mobile dock clearance and desktop layout. Regenerate the static homepage CSS, HTML and manifest for the same behavior on `/`.\n\n## Verification\n\n- `npx playwright test e2e/visual-audit.spec.ts --project=chromium -g 'footer at 768px'` failed 4/4 on main and passed 4/4 here. The test checks focus, separation and a trial click without navigating externally.\n- The link now ends at y=817 on `/contact`, 45px above the banner. At 768, 820, 912 and 1023px I verified that declining resets the 176px main and scroll padding to 48px and 32px. Also checked 390px and 1024px.\n- `npm run test:e2e -- --project=chromium` passed 41/41. `npm test` passed 200/200 and `npm run test:static-home` passed 12/12. Firefox and WebKit binaries were unavailable locally.\n- `npx tsc --noEmit`, `npm run build`, `npm run check:static-home` and `npm run lint` passed with the existing static renderer lint warning.\n\n## Screenshots\n\nFresh captures of the focused footer at the bottom of `/contact` on local production builds of `9cd11a9` and this branch. The tablet pair shows the fix. The independently captured desktop and phone pairs matched byte for byte.\n\n| Viewport | Before | After |\n| --- | --- | --- |\n| 768x1024 | ![Before 768x1024](https://github.com/Sdefendre/steve-defendre-portfolio/blob/e2441108c721f2828aa80fb8af36bde75ab8b2e6/docs/evidence/e2e-20261213-consent-footer/before-768x1024.png?raw=true) | ![After 768x1024](https://github.com/Sdefendre/steve-defendre-portfolio/blob/e2441108c721f2828aa80fb8af36bde75ab8b2e6/docs/evidence/e2e-20261213-consent-footer/after-768x1024.png?raw=true) |\n| 1280x800 | ![Before 1280x800](https://github.com/Sdefendre/steve-defendre-portfolio/blob/e2441108c721f2828aa80fb8af36bde75ab8b2e6/docs/evidence/e2e-20261213-consent-footer/before-1280x800.png?raw=true) | ![After 1280x800](https://github.com/Sdefendre/steve-defendre-portfolio/blob/e2441108c721f2828aa80fb8af36bde75ab8b2e6/docs/evidence/e2e-20261213-consent-footer/after-1280x800.png?raw=true) |\n| 390x844 | ![Before 390x844](https://github.com/Sdefendre/steve-defendre-portfolio/blob/e2441108c721f2828aa80fb8af36bde75ab8b2e6/docs/evidence/e2e-20261213-consent-footer/before-390x844.png?raw=true) | ![After 390x844](https://github.com/Sdefendre/steve-defendre-portfolio/blob/e2441108c721f2828aa80fb8af36bde75ab8b2e6/docs/evidence/e2e-20261213-consent-footer/after-390x844.png?raw=true) |\n\n",
+  "files": [
+    "docs/evidence/e2e-20261213-consent-footer/after-1280x800.png",
+    "docs/evidence/e2e-20261213-consent-footer/after-390x844.png",
+    "docs/evidence/e2e-20261213-consent-footer/after-768x1024.png",
+    "docs/evidence/e2e-20261213-consent-footer/before-1280x800.png",
+    "docs/evidence/e2e-20261213-consent-footer/before-390x844.png",
+    "docs/evidence/e2e-20261213-consent-footer/before-768x1024.png",
+    "e2e/visual-audit.spec.ts",
+    "public/static-home.3923c893b00dc7b7.css",
+    "public/static-home.aed093b649e7e39a.html",
+    "src/app/globals.css",
+    "src/generated/static-home-assets.ts"
+  ],
+  "prFiles": [
+    {
+      "filename": "docs/evidence/e2e-20261213-consent-footer/after-1280x800.png",
+      "sha": "515e403be485121198ee7fdae80ed04838351826"
+    },
+    {
+      "filename": "docs/evidence/e2e-20261213-consent-footer/after-390x844.png",
+      "sha": "52359326b0dfe295b0e141ad238da8b25d94e68f"
+    },
+    {
+      "filename": "docs/evidence/e2e-20261213-consent-footer/after-768x1024.png",
+      "sha": "69a9c7af0ba3a434f50d7798c6336f2f34a208cd"
+    },
+    {
+      "filename": "docs/evidence/e2e-20261213-consent-footer/before-1280x800.png",
+      "sha": "515e403be485121198ee7fdae80ed04838351826"
+    },
+    {
+      "filename": "docs/evidence/e2e-20261213-consent-footer/before-390x844.png",
+      "sha": "52359326b0dfe295b0e141ad238da8b25d94e68f"
+    },
+    {
+      "filename": "docs/evidence/e2e-20261213-consent-footer/before-768x1024.png",
+      "sha": "ae94f4dfc435b8836f75e7ecad4df5a5e968101a"
+    }
+  ],
+  "compare": {},
+  "baseTreeImages": [
+    {
+      "path": "docs/evidence/dependabot-security-20261018/after-home-desktop-1440x900.png",
+      "sha": "e25044d179981a1481d62cef0f9534a3c38ec450"
+    },
+    {
+      "path": "docs/evidence/dependabot-security-20261018/after-home-mobile-390x844.png",
+      "sha": "6e1995e5885de22b83f9f0ff6eaca19d38513803"
+    },
+    {
+      "path": "docs/evidence/dependabot-security-20261018/after-projects-all-desktop-1440x900.png",
+      "sha": "b86c4dba2a48c97109d9f154d1e3b7f3ecf78f60"
+    },
+    {
+      "path": "docs/evidence/dependabot-security-20261018/after-projects-all-mobile-390x844.png",
+      "sha": "8da38910fd53c8a545571b306e676d1c437bdfaf"
+    },
+    {
+      "path": "docs/evidence/dependabot-security-20261018/after-projects-client-desktop-1440x900.png",
+      "sha": "c770dc330f2b0c51e689d6bbeca80cd7fe0729e0"
+    },
+    {
+      "path": "docs/evidence/dependabot-security-20261018/after-projects-client-mobile-390x844.png",
+      "sha": "133364124651640665523e32970c49eab23065af"
+    },
+    {
+      "path": "docs/evidence/dependabot-security-20261018/before-home-desktop-1440x900.png",
+      "sha": "e25044d179981a1481d62cef0f9534a3c38ec450"
+    },
+    {
+      "path": "docs/evidence/dependabot-security-20261018/before-home-mobile-390x844.png",
+      "sha": "6e1995e5885de22b83f9f0ff6eaca19d38513803"
+    },
+    {
+      "path": "docs/evidence/dependabot-security-20261018/before-projects-all-desktop-1440x900.png",
+      "sha": "b86c4dba2a48c97109d9f154d1e3b7f3ecf78f60"
+    },
+    {
+      "path": "docs/evidence/dependabot-security-20261018/before-projects-all-mobile-390x844.png",
+      "sha": "8da38910fd53c8a545571b306e676d1c437bdfaf"
+    },
+    {
+      "path": "docs/evidence/dependabot-security-20261018/before-projects-client-desktop-1440x900.png",
+      "sha": "c770dc330f2b0c51e689d6bbeca80cd7fe0729e0"
+    },
+    {
+      "path": "docs/evidence/dependabot-security-20261018/before-projects-client-mobile-390x844.png",
+      "sha": "133364124651640665523e32970c49eab23065af"
+    },
+    {
+      "path": "docs/evidence/portfolio-sweep/contact-after.png",
+      "sha": "0e934024d70647b3703ba0edf805ba16aaec0ef2"
+    },
+    {
+      "path": "docs/evidence/portfolio-sweep/contact-before.png",
+      "sha": "26980a3963652d8301fa5e18fc380df85ff1a2ba"
+    },
+    {
+      "path": "docs/evidence/portfolio-sweep/footer-after.png",
+      "sha": "71fc7edb302b70d32a369bc4b23ab80b91588b72"
+    },
+    {
+      "path": "docs/evidence/portfolio-sweep/footer-before.png",
+      "sha": "c3b7f4afed50028526e0131a5071b1368f951870"
+    },
+    {
+      "path": "docs/evidence/portfolio-sweep/portrait-after.png",
+      "sha": "8e27940e6de625f4e838fe5ace116905910544d6"
+    },
+    {
+      "path": "docs/evidence/portfolio-sweep/portrait-before.png",
+      "sha": "b3e3cf24ad4c96efe3b130251a62a42c5d3d65ca"
+    },
+    {
+      "path": "docs/evidence/posthog-consent/after.png",
+      "sha": "03922b4f8e445802d7896c22653a2e15add7fc97"
+    },
+    {
+      "path": "docs/evidence/posthog-consent/before.png",
+      "sha": "d02bc2b81e9caa9bc50eae20733bb7574c7f08a8"
+    },
+    {
+      "path": "docs/evidence/pr-109/after-pr109-home-desktop-1280x800.png",
+      "sha": "257fe897b2cf12297966475375b71ee4813ca425"
+    },
+    {
+      "path": "docs/evidence/pr-109/before-production-home-desktop-1280x800.png",
+      "sha": "257fe897b2cf12297966475375b71ee4813ca425"
+    },
+    {
+      "path": "docs/evidence/pr-122/after-pr122-contact-overflow-1280.png",
+      "sha": "08788992373029c6f254d768e498447b0e09fa22"
+    },
+    {
+      "path": "docs/evidence/pr-122/before-production-contact-overflow-1280.png",
+      "sha": "bace662c015e19dc0c37e02ef3a768b6b514250d"
+    },
+    {
+      "path": "docs/evidence/pr-132-apple-preview-20261001/after-catalog-desktop.jpg",
+      "sha": "d7aa4fcb44ea61ac13063e0b68235b2d4bb31ece"
+    },
+    {
+      "path": "docs/evidence/pr-132-apple-preview-20261001/after-catalog-desktop.png",
+      "sha": "2c99a1a7335824706b9e0070342ba452d60ec8ff"
+    },
+    {
+      "path": "docs/evidence/pr-132-apple-preview-20261001/after-catalog-mobile.jpg",
+      "sha": "ce207b31cfb7d57c2fc412d5811a2769d3bd0e42"
+    },
+    {
+      "path": "docs/evidence/pr-132-apple-preview-20261001/before-catalog-desktop.jpg",
+      "sha": "350e4638edc34c397c64c1e63ca7c672b95fb78a"
+    },
+    {
+      "path": "docs/evidence/pr-132-apple-preview-20261001/before-catalog-desktop.png",
+      "sha": "eba23810904acf3f763e647816c8704dc64e12b9"
+    },
+    {
+      "path": "docs/evidence/pr-132-apple-preview-20261001/before-catalog-mobile.jpg",
+      "sha": "d011008930ddc8a0281a14a2d4284f71e7d7bb09"
+    },
+    {
+      "path": "docs/evidence/pr-132-apple-preview-20261001/before-home-desktop.jpg",
+      "sha": "8ba7f9837c947c19ba84ab1b160de56478cce3dd"
+    },
+    {
+      "path": "docs/evidence/pr-135/after-pr135-home-desktop-1440x1000.png",
+      "sha": "04dc631788ff176da753475e8c72638e784e5a16"
+    },
+    {
+      "path": "docs/evidence/pr-135/before-production-home-desktop-1440x1000.png",
+      "sha": "cd9e618624d4b2dd7c641a317146b1f73ff2d722"
+    },
+    {
+      "path": "docs/evidence/pr-162-nextjs-16-5/after-home-desktop-1440x900.jpg",
+      "sha": "ee4f7913a3414ae81125e323f8822d1b52016712"
+    },
+    {
+      "path": "docs/evidence/pr-162-nextjs-16-5/after-home-mobile-390x844.jpg",
+      "sha": "c8e6d43b5e4cc34a46db69a5a70b291578c3ed79"
+    },
+    {
+      "path": "docs/evidence/pr-162-nextjs-16-5/after-projects-desktop-1440x900.jpg",
+      "sha": "dbdf93049d1c30bfacd385f360b751203cc66e80"
+    },
+    {
+      "path": "docs/evidence/pr-162-nextjs-16-5/after-projects-mobile-390x844.jpg",
+      "sha": "62ab44a2223306427d8709e064073eee02497ae5"
+    },
+    {
+      "path": "docs/evidence/pr-162-nextjs-16-5/before-home-desktop-1440x900.jpg",
+      "sha": "ee4f7913a3414ae81125e323f8822d1b52016712"
+    },
+    {
+      "path": "docs/evidence/pr-162-nextjs-16-5/before-home-mobile-390x844.jpg",
+      "sha": "c8e6d43b5e4cc34a46db69a5a70b291578c3ed79"
+    },
+    {
+      "path": "docs/evidence/pr-162-nextjs-16-5/before-projects-desktop-1440x900.jpg",
+      "sha": "dbdf93049d1c30bfacd385f360b751203cc66e80"
+    },
+    {
+      "path": "docs/evidence/pr-162-nextjs-16-5/before-projects-mobile-390x844.jpg",
+      "sha": "62ab44a2223306427d8709e064073eee02497ae5"
+    },
+    {
+      "path": "docs/evidence/projects-grid-unified/after-desktop-1440.jpg",
+      "sha": "6b1876be3eacca1f52c53f96e722f2bc3cdb0a91"
+    },
+    {
+      "path": "docs/evidence/projects-grid-unified/after-mobile-390.jpg",
+      "sha": "8982001f474c4981cee294318d9d28ec897e7be3"
+    },
+    {
+      "path": "docs/evidence/projects-grid-unified/before-desktop-1440.jpg",
+      "sha": "e9f92ea64a125fca40e9430aab6c64d66f8bbfe1"
+    },
+    {
+      "path": "docs/evidence/test-audit-2026-10-17/screenshots/after-contact.png",
+      "sha": "d32521124ed8701ca46ed0321ec0f0a9dcd1cda6"
+    },
+    {
+      "path": "docs/evidence/test-audit-2026-10-17/screenshots/before-contact.png",
+      "sha": "55c5f99554244b28984baf068ede73cd0775c0fd"
+    },
+    {
+      "path": "docs/qa/apple-app-intents-20260910/desktop-case-study.png",
+      "sha": "013cefe65977c809eba124f2b1a950c63ed117cd"
+    },
+    {
+      "path": "docs/qa/apple-app-intents-20260910/desktop-projects.png",
+      "sha": "7dc9b3a1f5cddb14f3ae492712c2e3bc2644d42e"
+    },
+    {
+      "path": "docs/qa/apple-app-intents-20260910/mobile-home.png",
+      "sha": "1a818cf7fbce20b6a754eebb1273a8ffadc516d1"
+    },
+    {
+      "path": "docs/qa/apple-app-intents-20260910/mobile-projects.png",
+      "sha": "381c853193b513988db820fa8d88fe88a01f67ac"
+    },
+    {
+      "path": "docs/qa/apple-app-intents-20260910/thumbnail.svg",
+      "sha": "6ec3474f27dcd3e4b395bb64850a9446f2f6e964"
+    },
+    {
+      "path": "docs/qa/apple-skill-redesign-20261001/catalog-desktop.jpg",
+      "sha": "d7aa4fcb44ea61ac13063e0b68235b2d4bb31ece"
+    },
+    {
+      "path": "docs/qa/apple-skill-redesign-20261001/catalog-mobile.jpg",
+      "sha": "ce207b31cfb7d57c2fc412d5811a2769d3bd0e42"
+    },
+    {
+      "path": "docs/qa/apple-skill-website-20260910/after-desktop.png",
+      "sha": "5db692ee1c0cc4d90065b88c5b04697d9d6d7685"
+    },
+    {
+      "path": "docs/qa/apple-skill-website-20260910/after-mobile.png",
+      "sha": "08bc4fd6de811951fe0941b9715246392735d46f"
+    },
+    {
+      "path": "docs/qa/apple-skill-website-20260910/before-desktop.png",
+      "sha": "850a30a3ff7f0121807d8e46fa7d3e2ebc7471c0"
+    },
+    {
+      "path": "docs/qa/apple-skill-website-20260910/live-site-hero.png",
+      "sha": "733227f921dcd4a147978e90947ce3504e78ec64"
+    },
+    {
+      "path": "docs/qa/contact-visual-20260905/after-mobile.png",
+      "sha": "332b3ee235e4c486f3ddd7f16f95385068a30fc3"
+    },
+    {
+      "path": "docs/qa/contact-visual-20260905/before-mobile.png",
+      "sha": "f0e85a0af381a8d43ab3ca2b7623df8073231e24"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/after-desktop.jpg",
+      "sha": "b3498fb7161d90f80b69376e82c9302dfa90d5b4"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/after-home-desktop-1280x800-full.jpg",
+      "sha": "ca9880f502cd12f3b940f41a7d25a82f9ddc9f4d"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/after-home-mobile-390x844-full.jpg",
+      "sha": "263646da200e0cddb8354fca6bd66d0acb9855eb"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/after-mobile.jpg",
+      "sha": "b53a83d14c39ed0a4a8706384a9aa3d99274bc7e"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/after-selected-work-desktop-1280x800.png",
+      "sha": "cacff0387de49e25e2de4d79c765546f42dd7969"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/after-selected-work-mobile-390x844.png",
+      "sha": "be27975636fbff272a8cd9e567b50b4f27a1fc33"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/after-telemetry-desktop-1280x800.png",
+      "sha": "2c7a71ba8af3d31d6a4b89cdf23955a61fedeb0b"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/before-desktop.jpg",
+      "sha": "7ccec9dd4d256e28e1769d0481853568708294e3"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/before-home-desktop-1280x800-full.jpg",
+      "sha": "0a91b71a30e7dc6afa35940bb6715501f0cb4af8"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/before-home-mobile-390x844-full.jpg",
+      "sha": "0ed192091da3ea1409af1594ef3994444011ea03"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/before-selected-work-desktop-1280x800.png",
+      "sha": "d5eb8265877a4ed2fe703af84b614d37d64022b4"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/before-selected-work-mobile-390x844.png",
+      "sha": "86661c85395d92269e8dbd8c48ac8eab788b9d69"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/before-telemetry-desktop-1280x800.png",
+      "sha": "96e80776ae793dcd706b54f7d8264e76b358f950"
+    },
+    {
+      "path": "docs/qa/visual-layout-20260905/after-featured.png",
+      "sha": "2036b6bc48e2a47d77fbdb5b1a570c3ddf7d9cfc"
+    },
+    {
+      "path": "docs/qa/visual-layout-20260905/after-home-mobile.png",
+      "sha": "9fa5f170d6ff48b94a4d9d76ade9a57a947746a4"
+    },
+    {
+      "path": "docs/qa/visual-layout-20260905/after-projects-mobile.png",
+      "sha": "7589cf60fcf482a18ffa35349529635cbf469f23"
+    },
+    {
+      "path": "docs/qa/visual-layout-20260905/before-featured.png",
+      "sha": "1e0f788faf2f7f59503223ba672db7510964f572"
+    },
+    {
+      "path": "docs/qa/visual-layout-20260905/before-home-mobile.png",
+      "sha": "67f849e4b17f382d514f3bcc519c4db115644466"
+    },
+    {
+      "path": "docs/qa/visual-layout-20260905/before-projects-mobile.png",
+      "sha": "105391894dd827adbd8a41cfb3a7e817025f391d"
+    },
+    {
+      "path": "public/headshot.jpg",
+      "sha": "fd452de8f3a243955d637fb2c49fff36814d0bf5"
+    },
+    {
+      "path": "public/project-previews/apple-app-intents-site-20261001.jpg",
+      "sha": "d54719c2f6ae3a37dd3bd797d2274b2b1fcd4a47"
+    },
+    {
+      "path": "public/project-previews/apple-app-intents.jpg",
+      "sha": "66025ebb93ca9846a6458625053607f008e5505e"
+    },
+    {
+      "path": "public/project-previews/braidsbyrose.jpg",
+      "sha": "b783ed7b71c2883a1766c10a72e2330d809d10a4"
+    },
+    {
+      "path": "public/project-previews/command-ai.jpg",
+      "sha": "3881ccc532dd2bdc8f9cd889cfc87abcbbbb9fdc"
+    },
+    {
+      "path": "public/project-previews/defendre-solutions.jpg",
+      "sha": "4f2f0b58ff23e2d0374603c775e48c6f405506bd"
+    },
+    {
+      "path": "public/project-previews/freevoicetranscribe.jpg",
+      "sha": "85af7fee577ab3f7759a61e687bbb636b5cdb3b4"
+    },
+    {
+      "path": "public/project-previews/traces.jpg",
+      "sha": "09ed2db88abce34ca8e5afb7aca02d665b43b84a"
+    },
+    {
+      "path": "public/project-previews/velocity-care.jpg",
+      "sha": "497396c326172f9877c577e2257a6f2e04a1a24c"
+    },
+    {
+      "path": "public/project-previews/wealthwise.jpg",
+      "sha": "3bc45b077fbd5f717df7e283e11f6d16f8037c13"
+    }
+  ]
+}
