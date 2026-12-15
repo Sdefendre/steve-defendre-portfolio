@@ -204,11 +204,11 @@ describe('checkProofFreshness', () => {
     expect((await check(body, options)).failures).toEqual([])
   })
 
-  it('rejects a branch Before copied from another base path outside the PR diff', async () => {
+  it.each(['evidence', 'codex/fix-x'])('rejects a copied Before on %s', async (ref) => {
     const path = 'docs/qa/pr-900/before.png'
-    const body = `![Before](${blob('evidence', path)})\n![After @ a1b2c3d](${attachment('bbb')})`
+    const body = `![Before](${blob(ref, path)})\n![After @ a1b2c3d](${attachment('bbb')})`
     const { failures } = await check(body, {
-      pinnedBlobs: { [`evidence:${path}`]: 'copy' },
+      pinnedBlobs: { [`${ref}:${path}`]: 'copy' },
       tree: [{ path: 'docs/qa/pr-850/after.png', sha: 'copy' }],
     })
     expect(failures).toEqual([
@@ -236,9 +236,35 @@ describe('checkProofFreshness', () => {
     expect(copy.failures).toEqual([expect.stringContaining(`its content matches ${other}`)])
   })
 
-  it('fails closed for an unresolved slashed branch even without an After', async () => {
-    const { failures } = await check(`![Before](${blob('feature/one', 'docs/qa/before.png')})`)
-    expect(failures).toEqual([expect.stringMatching(/could not resolve Before image.*before.png/i)])
+  it('ignores a missing Before on a README-only PR without an After', async () => {
+    const before = `![Before](${blob('feature/one', 'docs/qa/before.png')})`
+    expect((await check(before, { prFiles: [{ filename: 'README.md' }] })).failures).toEqual([])
+  })
+
+  it('requires a resolvable Before on a slash-named branch alongside a pinned After', async () => {
+    const path = 'docs/qa/before.png'
+    const url = blob('feature/one', path)
+    const body = `![Before](${url})\n![After @ a1b2c3d](${attachment('bbb')})`
+    const missing = await check(body)
+    expect(missing.failures).toEqual([
+      expect.stringContaining(`Could not resolve Before image ${url}`),
+    ])
+    expect(missing.failures[0]).toContain('use a commit-pinned URL')
+    const resolved = await check(body, { pinnedBlobs: { [`feature/one:${path}`]: 'unique' } })
+    expect(resolved.failures).toEqual([])
+  })
+
+  it.each([
+    `https://github.com/${OWNER}/${REPO}/raw/refs/heads/main`,
+    `https://raw.githubusercontent.com/${OWNER}/${REPO}/refs/heads/main`,
+  ])('uses the resolved path for a same-path Before at %s', async (prefix) => {
+    const path = 'docs/qa/before.png'
+    const body = `![Before](${prefix}/${path})\n![After @ a1b2c3d](${attachment('bbb')})`
+    const { failures } = await check(body, {
+      pinnedBlobs: { [`refs/heads/main:${path}`]: 'original' },
+      tree: [{ path, sha: 'original' }],
+    })
+    expect(failures).toEqual([])
   })
 
   it('skips rejected branch Afters when another After has a valid pin', async () => {
@@ -262,6 +288,11 @@ describe('checkProofFreshness', () => {
     ])
   })
 
+  it('accepts an After pinned by a table header without a kind', async () => {
+    const body = `| Desktop @ a1b2c3d |\n| --- |\n| ![After](${attachment('bbb')}) |`
+    expect((await check(body)).failures).toEqual([])
+  })
+
   it('ignores PRs without proof images', async () => {
     expect((await check('No UI here.')).failures).toEqual([])
   })
@@ -278,7 +309,7 @@ describe('inspect', () => {
 
   function inspectBody(body) {
     vi.stubGlobal('fetch', async (url) => {
-      const { pathname } = new URL(url)
+      const { pathname, searchParams } = new URL(url)
       if (pathname.endsWith('/pulls/900')) {
         return Response.json({
           number: 900,
@@ -304,8 +335,9 @@ describe('inspect', () => {
           ],
         })
       }
-      if (pathname.endsWith('/contents/docs/qa/before.png'))
-        return new Response(null, { status: 404 })
+      if (pathname.endsWith('/contents/docs/qa/before.png') && searchParams.get('ref') === 't3/x')
+        return Response.json({ type: 'file', sha: 'unique' })
+      if (pathname.includes('/contents/')) return new Response(null, { status: 404 })
       throw new Error(`Unexpected request for ${pathname}`)
     })
     return inspect({
@@ -315,12 +347,20 @@ describe('inspect', () => {
     })
   }
 
-  it('reports a missing Before branch file as a check failure', async () => {
+  it('tries a longer Before ref after a 404 from the first split', async () => {
     const result = await inspectBody(
-      `![Before](${blob('missing', 'docs/qa/before.png')})\n![After @ a1b2c3d](${attachment('bbb')})`
+      `![Before](${blob('t3/x', 'docs/qa/before.png')})\n![After @ a1b2c3d](${attachment('bbb')})`
     )
+    expect(result.status).toBe('pass')
+  })
+
+  it('reports the missing Before URL, lookup error and commit-pin hint', async () => {
+    const url = blob('missing', 'docs/qa/before.png')
+    const result = await inspectBody(`![Before](${url})\n![After @ a1b2c3d](${attachment('bbb')})`)
     expect(result.status).toBe('fail')
-    expect(result.message).toMatch(/could not resolve Before image.*before.png.*missing.*404/i)
+    expect(result.message).toContain(`Could not resolve Before image ${url}`)
+    expect(result.message).toContain('404')
+    expect(result.message).toContain('use a commit-pinned URL')
   })
 
   it('rejects an older pin when a rename moves code into a proof directory', async () => {
