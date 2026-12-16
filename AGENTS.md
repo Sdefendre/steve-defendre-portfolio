@@ -9,3 +9,9 @@
 ## Scope and complexity
 
 - Before adding complexity for a speculative or very unlikely race condition or security edge case, explain the concrete failure mode, how likely it is, and the complexity cost, and get Steve's OK. Don't silently expand scope for theoretical robustness. Exception: real risks to payments, auth/login, and private user data get fixed without waiting.
+
+## Merge rules
+
+- Never merge a PR while any check is pending or failing.
+- Never use `gh pr merge --auto` or `--admin` to get around checks.
+- PRs that touch CSP, auth, the proxy/middleware, or loosen security test expectations need Steve's explicit approval to merge; an instruction like 'make CI pass' or 'deploy it' is not approval.
