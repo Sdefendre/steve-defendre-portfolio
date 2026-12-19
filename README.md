@@ -16,7 +16,7 @@ Personal site for Steve Defendre. Next.js App Router, with a desktop sidebar and
 
 ## Getting started
 
-Use Node.js 22, matching CI. Run these commands from the repository root:
+Use Node.js 22.23.4 to match [CI](.github/workflows/ci.yml). Run these commands from the repository root:
 
 ```bash
 npm ci
