@@ -1,0 +1,229 @@
+{
+  "number": 122,
+  "headSha": "3b5c12506acbd86106eb603b4e853fa6971b0ed1",
+  "baseSha": "d14fddc5a200577fe5b770c7707aff2afca4769a",
+  "body": "An oversized encoded contact draft could lose its Message error and validation banner after unchanged blur or another field edit, although submitting the same draft still failed. This fixes audit findings B03 and B04 with complete trimmed-draft validation on submit, edit, and blur, and a name hint that accurately describes use in the draft body.\n\n- Preserve the draft overflow error until the complete encoded URL fits, including recovery and reintroduction through all five contributing fields.\n- Preserve the original submit-first display of the draft-wide limit, so blur cannot move the submit button during the first pointer click. Ordinary field errors still appear on blur; after submission the draft error updates immediately.\n- Preserve synchronous user-gesture handoff, existing analytics semantics, and the truthful “Nothing was sent” status. Safely encode incomplete Unicode surrogates, including a fallback for browsers without `String.prototype.toWellFormed`.\n\nValidation and evidence:\n\n- Before: seven new validation/copy unit regressions fail on unmodified main. Mobile browser evidence confirms unchanged Tab incorrectly changes `aria-invalid` to false and removes the overflow warning.\n- After: unit coverage checks persistence, each contributing field's recovery/reintroduction, whitespace trimming, actual encoded payload, name hint, first-click reveal timing, and native/fallback surrogate handling.\n- The browser regression uses a real mouse click and checks focus, banner, unchanged blur, recovery and bounded draft payload in Chromium, Firefox and WebKit. All mailto clicks are intercepted; no mail is sent. An independent actual-component WebKit probe also confirms first-click submit with `relatedTarget=null`, persistent error and successful recovery.\n- Latest branch includes all three merged sweep PRs from `main` (dependency security, static/canonical, verification helpers). Final exact head `3b5c12506acbd86106eb603b4e853fa6971b0ed1` passes Validate (184 units, 12 static tests, lint, typecheck, build), Browser regression tests (41/41), and both Linux/macOS helper jobs (20/20 each). Initial local host-contention timeout logs are retained; committed test thresholds and required checks are unchanged.\n- All 12 static-generator tests and static freshness checks pass locally. Regenerated the new all-source homepage fingerprint after integrating main; CSS/HTML output hashes remain unchanged.\n\nLocal screenshots, traces and command logs are retained under `/Users/stevedefendre/portfolio-bug-sweep-20260917/contact-evidence`. Isolated implementation worktree: `/Users/stevedefendre/portfolio-bug-sweep-20260917/contact`. Primary checkout is unchanged. Merge and production verification belong to the coordinating task.\n\nBefore / after the same unchanged Message blur ([capture details](https://github.com/Sdefendre/steve-defendre-portfolio/blob/4bb4fec7fedd1849b3a96065435715e0ea16ad38/docs/evidence/pr-122/README.md)):\n\n| Before: error incorrectly clears | After: error and banner remain |\n| --- | --- |\n| ![Before unchanged blur](https://raw.githubusercontent.com/Sdefendre/steve-defendre-portfolio/4bb4fec7fedd1849b3a96065435715e0ea16ad38/docs/evidence/pr-122/before-production-contact-overflow-1280.png) | ![After unchanged blur](https://raw.githubusercontent.com/Sdefendre/steve-defendre-portfolio/4bb4fec7fedd1849b3a96065435715e0ea16ad38/docs/evidence/pr-122/after-pr122-contact-overflow-1280.png) |\n\nLocal focused results: 18/18 contact unit tests; existing contact E2E 3/3; first-click overflow regression 3/3 across Chromium, Firefox, and WebKit. Diagnostic local timeout overrides accommodated host contention; CI uses the unchanged committed limits.\n\nFinal CI: [run 35295857133](https://github.com/Sdefendre/steve-defendre-portfolio/actions/runs/35295857133). Latest Vercel preview remains pending at implementation handoff; this PR has not been merged by the implementation task.\n",
+  "files": [
+    "docs/evidence/pr-122/README.md",
+    "docs/evidence/pr-122/after-pr122-contact-overflow-1280.png",
+    "docs/evidence/pr-122/before-production-contact-overflow-1280.png",
+    "e2e/accessibility.spec.ts",
+    "e2e/contact.spec.ts",
+    "e2e/helpers.ts",
+    "src/components/ContactComposer.tsx",
+    "src/components/__tests__/ContactComposer.test.tsx",
+    "src/generated/static-home-assets.ts"
+  ],
+  "prFiles": [
+    {
+      "filename": "docs/evidence/pr-122/after-pr122-contact-overflow-1280.png",
+      "sha": "08788992373029c6f254d768e498447b0e09fa22"
+    },
+    {
+      "filename": "docs/evidence/pr-122/before-production-contact-overflow-1280.png",
+      "sha": "bace662c015e19dc0c37e02ef3a768b6b514250d"
+    }
+  ],
+  "compare": {
+    "4bb4fec7fedd1849b3a96065435715e0ea16ad38": {
+      "status": "ahead",
+      "files": [
+        ".cursor/skills/verify-portfolio/SKILL.md",
+        ".cursor/skills/verify-portfolio/helpers/cleanup.sh",
+        ".cursor/skills/verify-portfolio/helpers/doctor.sh",
+        ".cursor/skills/verify-portfolio/helpers/instance.py",
+        ".cursor/skills/verify-portfolio/helpers/launch.sh",
+        ".cursor/skills/verify-portfolio/helpers/lib.sh",
+        ".github/workflows/ci.yml",
+        "README.md",
+        "scripts/check-static-home-assets.mjs",
+        "scripts/check-static-home-assets.node-test.mjs",
+        "scripts/check-static-home-runtime.mjs",
+        "scripts/static-home-assets-lib.mjs",
+        "scripts/sync-static-home-assets.mjs",
+        "scripts/verify-portfolio-helpers.test.py",
+        "src/app/(site)/layout.test.tsx",
+        "src/app/robots.ts",
+        "src/app/sitemap.ts",
+        "src/generated/static-home-assets.ts",
+        "src/lib/site-metadata.ts",
+        "src/lib/site-url.mjs",
+        "src/lib/site-url.test.ts"
+      ]
+    }
+  },
+  "baseTreeImages": [
+    {
+      "path": "docs/evidence/pr-109/after-pr109-home-desktop-1280x800.png",
+      "sha": "257fe897b2cf12297966475375b71ee4813ca425"
+    },
+    {
+      "path": "docs/evidence/pr-109/before-production-home-desktop-1280x800.png",
+      "sha": "257fe897b2cf12297966475375b71ee4813ca425"
+    },
+    {
+      "path": "docs/qa/apple-app-intents-20260910/desktop-case-study.png",
+      "sha": "013cefe65977c809eba124f2b1a950c63ed117cd"
+    },
+    {
+      "path": "docs/qa/apple-app-intents-20260910/desktop-projects.png",
+      "sha": "7dc9b3a1f5cddb14f3ae492712c2e3bc2644d42e"
+    },
+    {
+      "path": "docs/qa/apple-app-intents-20260910/mobile-home.png",
+      "sha": "1a818cf7fbce20b6a754eebb1273a8ffadc516d1"
+    },
+    {
+      "path": "docs/qa/apple-app-intents-20260910/mobile-projects.png",
+      "sha": "381c853193b513988db820fa8d88fe88a01f67ac"
+    },
+    {
+      "path": "docs/qa/apple-app-intents-20260910/thumbnail.svg",
+      "sha": "6ec3474f27dcd3e4b395bb64850a9446f2f6e964"
+    },
+    {
+      "path": "docs/qa/apple-skill-website-20260910/after-desktop.png",
+      "sha": "5db692ee1c0cc4d90065b88c5b04697d9d6d7685"
+    },
+    {
+      "path": "docs/qa/apple-skill-website-20260910/after-mobile.png",
+      "sha": "08bc4fd6de811951fe0941b9715246392735d46f"
+    },
+    {
+      "path": "docs/qa/apple-skill-website-20260910/before-desktop.png",
+      "sha": "850a30a3ff7f0121807d8e46fa7d3e2ebc7471c0"
+    },
+    {
+      "path": "docs/qa/apple-skill-website-20260910/live-site-hero.png",
+      "sha": "733227f921dcd4a147978e90947ce3504e78ec64"
+    },
+    {
+      "path": "docs/qa/contact-visual-20260905/after-mobile.png",
+      "sha": "332b3ee235e4c486f3ddd7f16f95385068a30fc3"
+    },
+    {
+      "path": "docs/qa/contact-visual-20260905/before-mobile.png",
+      "sha": "f0e85a0af381a8d43ab3ca2b7623df8073231e24"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/after-desktop.jpg",
+      "sha": "b3498fb7161d90f80b69376e82c9302dfa90d5b4"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/after-home-desktop-1280x800-full.jpg",
+      "sha": "ca9880f502cd12f3b940f41a7d25a82f9ddc9f4d"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/after-home-mobile-390x844-full.jpg",
+      "sha": "263646da200e0cddb8354fca6bd66d0acb9855eb"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/after-mobile.jpg",
+      "sha": "b53a83d14c39ed0a4a8706384a9aa3d99274bc7e"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/after-selected-work-desktop-1280x800.png",
+      "sha": "cacff0387de49e25e2de4d79c765546f42dd7969"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/after-selected-work-mobile-390x844.png",
+      "sha": "be27975636fbff272a8cd9e567b50b4f27a1fc33"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/after-telemetry-desktop-1280x800.png",
+      "sha": "2c7a71ba8af3d31d6a4b89cdf23955a61fedeb0b"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/before-desktop.jpg",
+      "sha": "7ccec9dd4d256e28e1769d0481853568708294e3"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/before-home-desktop-1280x800-full.jpg",
+      "sha": "0a91b71a30e7dc6afa35940bb6715501f0cb4af8"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/before-home-mobile-390x844-full.jpg",
+      "sha": "0ed192091da3ea1409af1594ef3994444011ea03"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/before-selected-work-desktop-1280x800.png",
+      "sha": "d5eb8265877a4ed2fe703af84b614d37d64022b4"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/before-selected-work-mobile-390x844.png",
+      "sha": "86661c85395d92269e8dbd8c48ac8eab788b9d69"
+    },
+    {
+      "path": "docs/qa/showcase-20260907/before-telemetry-desktop-1280x800.png",
+      "sha": "96e80776ae793dcd706b54f7d8264e76b358f950"
+    },
+    {
+      "path": "docs/qa/visual-layout-20260905/after-featured.png",
+      "sha": "2036b6bc48e2a47d77fbdb5b1a570c3ddf7d9cfc"
+    },
+    {
+      "path": "docs/qa/visual-layout-20260905/after-home-mobile.png",
+      "sha": "9fa5f170d6ff48b94a4d9d76ade9a57a947746a4"
+    },
+    {
+      "path": "docs/qa/visual-layout-20260905/after-projects-mobile.png",
+      "sha": "7589cf60fcf482a18ffa35349529635cbf469f23"
+    },
+    {
+      "path": "docs/qa/visual-layout-20260905/before-featured.png",
+      "sha": "1e0f788faf2f7f59503223ba672db7510964f572"
+    },
+    {
+      "path": "docs/qa/visual-layout-20260905/before-home-mobile.png",
+      "sha": "67f849e4b17f382d514f3bcc519c4db115644466"
+    },
+    {
+      "path": "docs/qa/visual-layout-20260905/before-projects-mobile.png",
+      "sha": "105391894dd827adbd8a41cfb3a7e817025f391d"
+    },
+    {
+      "path": "public/headshot.jpg",
+      "sha": "fd452de8f3a243955d637fb2c49fff36814d0bf5"
+    },
+    {
+      "path": "public/project-previews/apple-app-intents-site.jpg",
+      "sha": "10f1990975efdfa95548cf2f24d690b31c2cbf03"
+    },
+    {
+      "path": "public/project-previews/apple-app-intents.jpg",
+      "sha": "66025ebb93ca9846a6458625053607f008e5505e"
+    },
+    {
+      "path": "public/project-previews/braidsbyrose.jpg",
+      "sha": "b783ed7b71c2883a1766c10a72e2330d809d10a4"
+    },
+    {
+      "path": "public/project-previews/command-ai.jpg",
+      "sha": "3881ccc532dd2bdc8f9cd889cfc87abcbbbb9fdc"
+    },
+    {
+      "path": "public/project-previews/defendre-solutions.jpg",
+      "sha": "4f2f0b58ff23e2d0374603c775e48c6f405506bd"
+    },
+    {
+      "path": "public/project-previews/freevoicetranscribe.jpg",
+      "sha": "85af7fee577ab3f7759a61e687bbb636b5cdb3b4"
+    },
+    {
+      "path": "public/project-previews/krystin-sylvia.jpg",
+      "sha": "43f2ea037b5550c9b6ee6e7cb3af3d983fb88f09"
+    },
+    {
+      "path": "public/project-previews/traces.jpg",
+      "sha": "09ed2db88abce34ca8e5afb7aca02d665b43b84a"
+    },
+    {
+      "path": "public/project-previews/velocity-care.jpg",
+      "sha": "497396c326172f9877c577e2257a6f2e04a1a24c"
+    },
+    {
+      "path": "public/project-previews/wealthwise.jpg",
+      "sha": "3bc45b077fbd5f717df7e283e11f6d16f8037c13"
+    }
+  ]
+}
