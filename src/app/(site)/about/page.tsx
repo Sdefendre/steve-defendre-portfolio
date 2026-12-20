@@ -5,6 +5,7 @@ import {
 } from "@heroicons/react/24/outline";
 import Image from "next/image";
 import { ExternalLink } from "@/components/ExternalLink";
+import { PersonJsonLd } from "@/components/PersonJsonLd";
 import { aboutFacts } from "@/data/about";
 import { createPageMetadata } from "@/lib/site-metadata";
 
@@ -25,6 +26,7 @@ export default function About() {
   return (
     <div className="space-y-20 lg:space-y-28">
       <header className="spatial-window spatial-reveal relative overflow-hidden rounded-[2rem] p-5 sm:p-8 lg:p-10">
+        <PersonJsonLd />
         <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(16rem,0.72fr)_minmax(0,1.28fr)] lg:gap-12">
           <div className="spatial-glass relative order-2 mx-auto aspect-[4/5] w-full max-w-[16rem] overflow-hidden rounded-[2rem] border border-[var(--border)] lg:order-1 lg:aspect-auto lg:max-w-none lg:min-h-[36rem]">
             <Image

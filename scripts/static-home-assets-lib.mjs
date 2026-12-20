@@ -79,5 +79,13 @@ export function assertStaticHomeRuntime(html, cssPath) {
   if (!html.includes(`href="${cssPath}"`)) throw new Error("Static homepage HTML references stale CSS");
   if (!html.includes(staticHomeFontClasses)) throw new Error("Static homepage HTML is missing stable font classes");
   if (!html.includes('rel="stylesheet"') || !html.includes(cssPath)) throw new Error("Static homepage HTML is missing its committed stylesheet");
-  if (html.includes("/_next/static/chunks") || (html.match(/<script/g) ?? []).length !== 1 || !html.includes('/_vercel/insights/script.js')) throw new Error("Static homepage must contain zero Next chunks and exactly one Insights script");
+  const scripts = html.match(/<script\b[^>]*>/gi) ?? [];
+  if (
+    html.includes("/_next/static/chunks") ||
+    scripts.length !== 2 ||
+    !scripts.includes('<script type="application/ld+json">') ||
+    !scripts.includes('<script defer="" src="/_vercel/insights/script.js">')
+  ) {
+    throw new Error("Static homepage must contain zero Next chunks, exactly one Insights script and one JSON-LD block");
+  }
 }

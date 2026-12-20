@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, sym
 import { tmpdir } from "node:os";
 import { basename, join, relative } from "node:path";
 import test from "node:test";
+import { assertStaticHomeRuntime } from "./static-home-assets-lib.mjs";
 
 const repository = process.cwd();
 const checkScript = join(repository, "scripts/check-static-home-assets.mjs");
@@ -120,7 +121,24 @@ function readHtml(directory) {
   return readFileSync(join(directory, "public", readManifest(directory).html.path), "utf8");
 }
 
+function readPerson(html) {
+  const match = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/);
+  assert.ok(match, "expected JSON-LD with no literal < characters");
+  return JSON.parse(match[1]);
+}
+
+test("the JSON-LD block cannot be replaced by executable JavaScript", () => {
+  const html = readHtml(repository).replace('type="application/ld+json"', 'type="text/javascript"');
+  assert.throws(() => assertStaticHomeRuntime(html, readManifest(repository).css.path), /JSON-LD/);
+});
+
 for (const mutation of [
+  {
+    path: "src/data/about.ts",
+    before: "Steve Defendre",
+    after: "Steve </script> Defendre",
+    assertHtml(html) { assert.equal(readPerson(html).name, this.after); },
+  },
   {
     path: "src/components/ExternalLink.tsx",
     before: "opens in a new tab",
@@ -198,6 +216,9 @@ test("prebuild regenerates canonical and social URLs when the resolved environme
         }
       }
       const html = readHtml(directory);
+      const person = readPerson(html);
+      assert.equal(person["@type"], "Person");
+      assert.equal(person.url, canonical);
       assert.ok(html.includes(`<link rel="canonical" href="${canonical}"`));
       assert.ok(html.includes(`<meta property="og:url" content="${canonical}"`));
       for (const attribute of ['property="og:image"', 'name="twitter:image"']) {

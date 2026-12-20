@@ -38,7 +38,7 @@ describe("canonical URL policy across public metadata", () => {
     const page = createPageMetadata({ title: "Projects", description: "Work", canonical: "/projects" });
     expect(new URL(page.alternates?.canonical as string, siteMetadata.metadataBase!).href).toBe(`${canonical}projects`);
     expect(robots().sitemap).toBe(`${canonical}sitemap.xml`);
-    expect(robots().host).toBe(new URL(canonical).origin);
+    expect(robots()).not.toHaveProperty("host");
     expect(sitemap().map(({ url }) => url)).toEqual([canonical, `${canonical}projects`, `${canonical}about`, `${canonical}contact`]);
   });
 

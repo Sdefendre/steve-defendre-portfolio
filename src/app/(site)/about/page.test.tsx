@@ -1,6 +1,29 @@
 import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
+import { aboutFacts } from '@/data/about'
+import { socialLinks } from '@/data/socials'
+import { resolveSiteUrl } from '@/lib/site-url.mjs'
 import About, { metadata } from './page'
+
+test('About publishes Steve’s profile as Person JSON-LD', () => {
+  const { container } = render(<About />)
+  const scripts = container.querySelectorAll('script[type="application/ld+json"]')
+  expect(scripts).toHaveLength(1)
+  expect(JSON.parse(scripts[0].textContent!)).toEqual({
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: 'Steve Defendre',
+    url: resolveSiteUrl().href,
+    jobTitle: 'Product engineer',
+    description: aboutFacts.summary,
+    worksFor: {
+      '@type': 'Organization',
+      name: 'Defendre Solutions',
+      url: 'https://www.defendresolutions.com/',
+    },
+    sameAs: socialLinks.map(link => link.href),
+  })
+})
 
 test('About Page renders headings', () => {
   render(<About />)
