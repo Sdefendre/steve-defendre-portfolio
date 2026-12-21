@@ -82,8 +82,12 @@ Commit the generated `src/generated/static-home-assets.ts` manifest and changed 
 - `/about`. Bio, how I work, and skills
 - `/projects`. Project catalog, category filters, and expandable case studies; supports `?category=Studio`, `Client`, or `Product`
 - `/contact`. Email draft composer, copy-email action, and secondary links
-- `/robots.txt`. Crawl rules
+- `/robots.txt`. Crawl rules (without the non-standard `Host` directive)
 - `/sitemap.xml`. Sitemap
+- `/llms.txt`. Static plain-text summary of bio, routes, projects, and contact links
+- `/google39f45fcc6e08925f.html`. Google Search Console ownership verification file
+
+The static homepage and `/about` also emit `Person` JSON-LD structured data via [`src/components/PersonJsonLd.tsx`](src/components/PersonJsonLd.tsx).
 
 ## Content
 
