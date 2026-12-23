@@ -45,6 +45,14 @@ describe("global spatial CSS contracts", () => {
     expect(reducedTransparency).toContain("backdrop-filter: none !important");
   });
 
+  it("keeps the focused skip link fixed and visually hidden until focus", () => {
+    expect(css).toMatch(/\.skip-link\s*\{[\s\S]*?position:\s*fixed;/);
+    expect(css).toContain(".skip-link:where(:not(:focus):not(:focus-visible))");
+    expect(css).toMatch(
+      /\.skip-link:where\(:not\(:focus\):not\(:focus-visible\)\)\s*\{[\s\S]*?min-height:\s*0;[\s\S]*?clip-path:\s*inset\(50%\);/,
+    );
+  });
+
   it("switches document scroll clearance with the tablet navigation handoff", () => {
     expect(css).toMatch(
       /@media \(min-width: 48rem\)\s*\{\s*html\s*\{\s*scroll-padding-top:\s*9rem;\s*scroll-padding-bottom:\s*2rem;/,

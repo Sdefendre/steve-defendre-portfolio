@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { expectNoHorizontalOverflow, interceptMailtoDrafts } from "./helpers";
 
 test("new-tab links disclose the context change without changing visible copy", async ({
@@ -39,17 +39,50 @@ test("prototype preview text does not claim a live deployment", async ({ page })
   await expect(wealthwiseCard.locator("img")).not.toHaveAttribute("alt", /live/i);
 });
 
-test("keyboard users can reveal and activate the skip link", async ({ page }, testInfo) => {
-  await page.goto("/about");
-
-  await page.keyboard.press(testInfo.project.name === "webkit" ? "Alt+Tab" : "Tab");
+async function expectFocusedSkipLinkIsVisible(page: Page) {
   const skipLink = page.getByRole("link", { name: "Skip to content" });
   await expect(skipLink).toBeFocused();
   await expect(skipLink).toBeVisible();
+  await expect(skipLink).toHaveCSS("clip-path", "none");
+
+  const box = await skipLink.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.width).toBeGreaterThan(80);
+  expect(box!.width).toBeLessThan(280);
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+
+  const painted = await skipLink.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    return {
+      position: getComputedStyle(element).position,
+      isTopmost: top === element || element.contains(top),
+    };
+  });
+  expect(painted.position).toBe("fixed");
+  expect(painted.isTopmost).toBe(true);
+}
+
+test("keyboard users can reveal and activate the skip link", async ({ page }, testInfo) => {
+  await page.goto("/about");
+
+  const skipLink = page.getByRole("link", { name: "Skip to content" });
+  await expect(skipLink).toHaveCSS("clip-path", "inset(50%)");
+
+  await page.keyboard.press(testInfo.project.name === "webkit" ? "Alt+Tab" : "Tab");
+  await expectFocusedSkipLinkIsVisible(page);
 
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#main-content$/);
   await expect(page.locator("#main-content")).toBeFocused();
+});
+
+test("skip link stays visible above the docks on home and missing pages", async ({ page }, testInfo) => {
+  for (const path of ["/", "/this-page-does-not-exist"]) {
+    await page.goto(path);
+    await page.keyboard.press(testInfo.project.name === "webkit" ? "Alt+Tab" : "Tab");
+    await expectFocusedSkipLinkIsVisible(page);
+  }
 });
 
 test("noncritical navigation and project images stay lazy and low priority", async ({

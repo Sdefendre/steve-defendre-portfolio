@@ -48,7 +48,7 @@ export default async function NotFound() {
     <>
       <a
         href="#main-content"
-        className="focus-ring sr-only fixed left-[max(1rem,env(safe-area-inset-left,0px))] top-[max(1rem,env(safe-area-inset-top,0px))] z-[60] min-h-11 items-center rounded-full bg-[var(--accent-strong)] px-5 py-2.5 text-sm font-bold text-[var(--accent-foreground)] shadow-[0_16px_48px_rgba(0,4,8,0.5)] focus:not-sr-only focus:flex"
+        className="skip-link focus-ring"
       >
         Skip to content
       </a>
