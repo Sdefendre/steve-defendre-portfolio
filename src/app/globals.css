@@ -83,6 +83,39 @@ body {
   box-shadow: 0 0 0 5px rgba(5, 9, 13, 0.82);
 }
 
+/* Keep the skip link out of view until keyboard focus, then pin a compact
+   pill above the docks. Tailwind's not-sr-only resets position to static,
+   which hid the focused link under the fixed navigation. */
+.skip-link {
+  position: fixed;
+  left: max(1rem, env(safe-area-inset-left, 0px));
+  top: max(1rem, env(safe-area-inset-top, 0px));
+  z-index: 60;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--accent-strong);
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--accent-foreground);
+  box-shadow: 0 16px 48px rgba(0, 4, 8, 0.5);
+}
+
+.skip-link:where(:not(:focus):not(:focus-visible)) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
 .spatial-glass {
   position: relative;
   isolation: isolate;

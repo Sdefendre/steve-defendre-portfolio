@@ -39,5 +39,5 @@ Preconditions:
 - About lives in the site layout, not the static home shell. Sidebar (from `md` up) and MobileNav (below `md`) both mount. Query the visible `Primary navigation` only.
 - The about portrait alt text is `Steve Defendre, founder of Defendre Solutions`. Home uses a different alt string. Do not reuse the home alt here. `getByAltText("Steve Defendre")` also matches the mounted dock avatar at every viewport (it is CSS-hidden below `md`, not unmounted), so pass the full string with `exact: true`.
 - WebMCP `get-about` returns the same facts from `src/data/about.ts`. That return value is not a visit to `/about`. Drive the page.
-- Skip-link visibility is focus-driven (`sr-only` until focus). Looking at a screenshot without sending Tab will miss it.
+- Skip-link visibility is focus-driven (visually hidden until focus). Looking at a screenshot without sending Tab will miss it. After Tab, the compact `Skip to content` pill should sit above the dock, not under it.
 - WebKit uses `Alt+Tab` for the first focus move in `e2e/accessibility.spec.ts`. Chromium uses `Tab`.
