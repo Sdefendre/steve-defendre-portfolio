@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getPostHogCspOrigins } from "@/lib/posthog-consent";
+import {
+  buildStaticHomeContentSecurityPolicy,
+  getPostHogCspOrigins,
+} from "@/lib/posthog-consent";
 
 function createNonce() {
   return btoa(crypto.randomUUID());
@@ -13,7 +16,16 @@ export function proxy(request: NextRequest) {
   }
 
   if (pathname === "/") {
-    return NextResponse.next();
+    // The homepage HTML is statically generated, so its baked CSP cannot see
+    // whether this request arrived over HTTP or HTTPS. Set the header here.
+    const response = NextResponse.next();
+    response.headers.set(
+      "Content-Security-Policy",
+      buildStaticHomeContentSecurityPolicy(process.env, {
+        upgradeInsecureRequests: request.nextUrl.protocol === "https:",
+      }),
+    );
+    return response;
   }
 
   const nonce = createNonce();
