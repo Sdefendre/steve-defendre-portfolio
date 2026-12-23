@@ -115,14 +115,22 @@ export function injectPostHogRuntime(
   );
 }
 
+export interface StaticHomeCspOptions {
+  upgradeInsecureRequests?: boolean;
+}
+
 export function buildStaticHomeContentSecurityPolicy(
   env: Record<string, string | undefined> = process.env,
+  { upgradeInsecureRequests = true }: StaticHomeCspOptions = {},
 ): string {
   const origins = getPostHogCspOrigins(env);
   const extraScript = origins.length > 0 ? ` ${origins.join(" ")}` : "";
   const connect = origins.length > 0 ? ` connect-src 'self' ${origins.join(" ")};` : "";
+  // Safari upgrades every subresource when this directive is present, even on
+  // local HTTP. Keep it on HTTPS, and leave it off for plain HTTP previews.
+  const upgrade = upgradeInsecureRequests ? " upgrade-insecure-requests" : "";
 
-  return `default-src 'self'; script-src 'self'${extraScript}; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';${connect} upgrade-insecure-requests`;
+  return `default-src 'self'; script-src 'self'${extraScript}; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';${connect}${upgrade}`;
 }
 
 function getBrowserStorage(): Storage | null {

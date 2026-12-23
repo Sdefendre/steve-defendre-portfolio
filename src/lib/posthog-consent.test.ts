@@ -185,6 +185,12 @@ describe("static homepage runtime injection", () => {
     expect(buildStaticHomeContentSecurityPolicy(configuredEnv)).toContain(
       "connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com",
     );
+    expect(buildStaticHomeContentSecurityPolicy({})).toContain(
+      "upgrade-insecure-requests",
+    );
+    expect(
+      buildStaticHomeContentSecurityPolicy({}, { upgradeInsecureRequests: false }),
+    ).not.toContain("upgrade-insecure-requests");
   });
 });
 
