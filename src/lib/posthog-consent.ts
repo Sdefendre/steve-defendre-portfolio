@@ -42,8 +42,12 @@ export function getPostHogConfig(
 export function readConsentChoice(
   storage: Pick<Storage, "getItem"> | null = getBrowserStorage(),
 ): ConsentChoice | null {
-  const value = storage?.getItem(CONSENT_STORAGE_KEY);
-  if (value === consentValues.accepted || value === consentValues.declined) return value;
+  try {
+    const value = storage?.getItem(CONSENT_STORAGE_KEY);
+    if (value === consentValues.accepted || value === consentValues.declined) return value;
+  } catch {
+    // Keep the page usable when storage reads are blocked.
+  }
   return null;
 }
 
@@ -51,7 +55,11 @@ export function writeConsentChoice(
   choice: ConsentChoice,
   storage: Pick<Storage, "setItem"> | null = getBrowserStorage(),
 ): void {
-  storage?.setItem(CONSENT_STORAGE_KEY, choice);
+  try {
+    storage?.setItem(CONSENT_STORAGE_KEY, choice);
+  } catch {
+    // Keep the page usable when storage writes fail (e.g. quota or privacy restrictions).
+  }
 }
 
 export function shouldInitPostHog(
