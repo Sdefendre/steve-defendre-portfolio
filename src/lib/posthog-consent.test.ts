@@ -94,6 +94,20 @@ describe("consent storage", () => {
     expect(window.localStorage.getItem(CONSENT_STORAGE_KEY)).toBe("declined");
     expect(readConsentChoice()).toBe("declined");
   });
+
+  it("handles throwing storage getItem and setItem gracefully", () => {
+    const throwingStorage = {
+      getItem: vi.fn(() => {
+        throw new DOMException("blocked", "SecurityError");
+      }),
+      setItem: vi.fn(() => {
+        throw new DOMException("quota exceeded", "QuotaExceededError");
+      }),
+    };
+
+    expect(readConsentChoice(throwingStorage)).toBeNull();
+    expect(() => writeConsentChoice(consentValues.declined, throwingStorage)).not.toThrow();
+  });
 });
 
 describe("consent gating", () => {

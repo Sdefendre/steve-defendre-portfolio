@@ -81,6 +81,35 @@ describe("PostHogConsent", () => {
     });
     expect(init).not.toHaveBeenCalled();
   });
+
+  it.each(["Accept", "Decline"])("applies %s when storage throws", async (choice) => {
+    stubConfiguredEnv();
+    const getItemSpy = vi
+      .spyOn(Object.getPrototypeOf(window.localStorage), "getItem")
+      .mockImplementation(() => {
+        throw new DOMException("blocked", "SecurityError");
+      });
+    const setItemSpy = vi
+      .spyOn(Object.getPrototypeOf(window.localStorage), "setItem")
+      .mockImplementation(() => {
+        throw new DOMException("quota exceeded", "QuotaExceededError");
+      });
+
+    try {
+      render(<PostHogConsent />);
+      fireEvent.click(await screen.findByRole("button", { name: choice }));
+
+      if (choice === "Accept") {
+        await waitFor(() => expect(init).toHaveBeenCalledTimes(1));
+      } else {
+        expect(init).not.toHaveBeenCalled();
+      }
+      expect(screen.queryByRole("button", { name: "Accept" })).not.toBeInTheDocument();
+    } finally {
+      getItemSpy.mockRestore();
+      setItemSpy.mockRestore();
+    }
+  });
 });
 
 describe("consent bar placement", () => {
