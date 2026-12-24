@@ -47,6 +47,11 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
+    // This standalone renderer owns the entire HTML document, including its <head>.
+    files: ["scripts/render-static-home.tsx"],
+    rules: { "@next/next/no-head-element": "off" },
+  },
+  {
     // One class-join helper: src/lib/cx.ts. Copies drifted before (#73, #76).
     ignores: ["src/lib/cx.ts"],
     plugins: { local: { rules: { "no-duplicate-cx": noDuplicateCx } } },
