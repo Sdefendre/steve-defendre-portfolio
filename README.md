@@ -50,6 +50,8 @@ Optional PostHog product analytics stay off until a visitor accepts. Set both of
 
 The site stays usable if they are missing. Do not commit the key.
 
+To verify the consent flow locally, run `npm test -- posthog-consent PostHogConsent`. The tests mock the analytics SDK and set their own configuration, so you can check the Accept and Decline paths without sending analytics events or configuring a real key.
+
 [`src/lib/site-url.mjs`](src/lib/site-url.mjs) resolves the canonical origin in this order:
 
 1. `NEXT_PUBLIC_SITE_URL`
