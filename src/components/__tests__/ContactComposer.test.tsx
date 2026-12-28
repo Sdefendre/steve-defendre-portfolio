@@ -162,6 +162,22 @@ describe("ContactComposer", () => {
     expect(screen.getByRole("status")).toHaveTextContent(/opens a draft in your email app/i);
   });
 
+  it("does not report a requested draft after an edit made while preparing", () => {
+    vi.useFakeTimers();
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const { container } = render(<ContactComposer />);
+
+    fillValidForm();
+    fireEvent.submit(container.querySelector("form")!);
+    fireEvent.change(screen.getByLabelText(/your name/i), { target: { value: "Steve Edited" } });
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent(/opens a draft in your email app/i);
+    expect(screen.getByRole("button", { name: /prepare email draft/i })).toBeEnabled();
+  });
+
   it("clears the preparing timer when the composer unmounts", () => {
     vi.useFakeTimers();
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
