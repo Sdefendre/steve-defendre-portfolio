@@ -55,6 +55,27 @@ test("filters projects and reveals an inline case study", async ({ page }) => {
   await expectNoHorizontalOverflow(page);
 });
 
+test("serves the catalog in the first HTML and filters without refetching", async ({ page, request }) => {
+  // A streamed Suspense boundary would park the articles in a hidden element.
+  const html = await (await request.get("/projects")).text();
+  const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+  expect(main.match(/<article/g)).toHaveLength(17);
+
+  await page.goto("/projects");
+  await expect(page.getByRole("article")).toHaveCount(17);
+  const fetched: string[] = [];
+  page.on("request", (outgoing) => {
+    if (outgoing.headers().rsc) fetched.push(outgoing.url());
+  });
+  await page.getByRole("button", { name: "Client", exact: true }).click();
+  await page.getByRole("button", { name: "Client", exact: true }).click();
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page.getByRole("article")).toHaveCount(17);
+  expect(fetched).toEqual([]);
+});
+
 for (const { category, names, status } of [
   { category: "Research", names: ["JGAR", "MLX Recurrent Diffusion"], status: "Showing 2 Research projects" },
   { category: "Tools", names: ["Apple App Intents Skill", "Voice Butler"], status: "Showing 2 developer tools" },

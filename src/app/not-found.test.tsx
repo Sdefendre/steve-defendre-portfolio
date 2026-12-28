@@ -1,20 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import NotFound, { metadata } from "./not-found";
-
-type MockLinkProps = {
-  children: ReactNode;
-  href: string;
-} & Omit<ComponentPropsWithoutRef<"a">, "href" | "children">;
-
-vi.mock("next/link", () => ({
-  default: ({ children, href, ...props }: MockLinkProps) => (
-    <a href={href} {...props}>
-      {children}
-    </a>
-  ),
-}));
 
 vi.mock("next/headers", () => ({
   headers: vi.fn(async () => new Headers([["x-nonce", "test-nonce"]])),

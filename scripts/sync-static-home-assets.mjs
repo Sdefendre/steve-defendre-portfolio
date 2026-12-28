@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { resolveSiteUrl } from "../src/lib/site-url.mjs";
 import { build } from "esbuild";
 import { assertStaticHomeRuntime, currentCss, staticHomeInputHash } from "./static-home-assets-lib.mjs";
-import { staticHomeFontClasses, staticHomeFontHashes } from "./static-home-fonts.mjs";
+import { staticHomeFontClasses, staticHomeFontHashes, staticHomePreloadFonts } from "./static-home-fonts.mjs";
 
 // Match the production build when canonical configuration lives in .env files.
 nextEnv.loadEnvConfig(process.cwd());
@@ -21,7 +21,7 @@ try {
   const bundle = join(temp, "render.cjs");
   await build({ entryPoints: ["scripts/render-static-home.tsx"], outfile: bundle, bundle: true, platform: "node", format: "cjs", tsconfig: "tsconfig.json" });
   const renderer = await import(pathToFileURL(bundle).href);
-  html = renderer.renderStaticHomeDocument(asset.publicPath, staticHomeFontClasses, canonical);
+  html = renderer.renderStaticHomeDocument(asset.publicPath, staticHomeFontClasses, canonical, staticHomePreloadFonts);
   assertStaticHomeRuntime(html, asset.publicPath);
 } finally {
   rmSync(temp, { recursive: true, force: true });

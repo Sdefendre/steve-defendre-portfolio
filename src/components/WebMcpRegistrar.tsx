@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { registerPortfolioTools } from "@/lib/webmcp";
+import { getDocumentModelContext } from "@/lib/webmcp-context";
 
 // Registers WebMCP tools in browsers that expose document.modelContext.
 // Humans keep the existing UI. Aborting this effect unregisters the tools.
@@ -10,6 +10,9 @@ export function WebMcpRegistrar() {
   const router = useRouter();
 
   useEffect(() => {
+    // Most browsers have no WebMCP, so they never download the tool catalog.
+    if (!getDocumentModelContext()) return;
+
     const controller = new AbortController();
 
     function navigate(href: string) {
@@ -23,10 +26,14 @@ export function WebMcpRegistrar() {
       router.push(href);
     }
 
-    void registerPortfolioTools({
-      navigate,
-      signal: controller.signal,
-    });
+    void import("@/lib/webmcp")
+      .then(({ registerPortfolioTools }) => {
+        if (controller.signal.aborted) return;
+        return registerPortfolioTools({ navigate, signal: controller.signal });
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) console.error("WebMCP registration failed", error);
+      });
 
     return () => controller.abort();
   }, [router]);

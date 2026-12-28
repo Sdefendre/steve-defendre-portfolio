@@ -107,6 +107,11 @@ test("keeps hidden navigation and below-fold project images out of the eager pre
     html,
     /<link rel="preload" as="image"[^>]+project-previews/,
   );
+  assert.equal(
+    html.match(/<link rel="preload"[^>]+as="font"/g)?.length,
+    2,
+    "preload only the two Latin faces used above the fold",
+  );
   assert.match(
     html,
     /<img[^>]+alt="Steve Defendre"[^>]+loading="lazy"[^>]+fetchPriority="low"/,

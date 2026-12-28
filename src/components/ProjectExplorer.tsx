@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import ProjectCard from "@/components/ProjectCard";
 import { cx } from "@/lib/cx";
@@ -38,7 +38,6 @@ export default function ProjectExplorer({
   projects,
   categories,
 }: ProjectExplorerProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const urlCategory = parseProjectFilter(searchParams.get("category"));
   const [activeCategory, setActiveCategory] = useState<ProjectFilter>(urlCategory);
@@ -54,10 +53,12 @@ export default function ProjectExplorer({
   }
 
   function selectCategory(category: ProjectFilter) {
+    if (category === activeCategory) return;
     setActiveCategory(category);
     const href = category === "All" ? "/projects" : projectsFilterHref(category);
-    // Push so browser back/forward can restore the previous chip and list.
-    router.push(href, { scroll: false });
+    // The full catalog is already here, so add a history entry without asking
+    // the server for the page again. Next keeps useSearchParams in sync.
+    window.history.pushState(null, "", href);
   }
 
   const visibleProjects = useMemo(
@@ -123,7 +124,7 @@ export default function ProjectExplorer({
 
       {visibleProjects.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 xl:gap-7">
-          {visibleProjects.map((project) => (
+          {visibleProjects.map((project, index) => (
             <article
               key={project.title}
               className="spatial-window spatial-reveal relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-[var(--border)]"
@@ -150,6 +151,7 @@ export default function ProjectExplorer({
 
               <ProjectCard
                 {...project}
+                priority={index === 0}
                 variant="compact"
                 chrome="flush"
                 showStatus={false}

@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed
 
+- Scrolling is much smoother on every page. Only the navigation and the analytics notice blur what is behind them now, and the drifting background no longer re-blurs on each frame.
+- The project list arrives with the page instead of after it, so the footer no longer jumps and the list shows without JavaScript.
+- Project filters respond without reloading the page, and choosing the active filter again does nothing.
+- The contact form no longer says a draft was requested after you edit it.
+- Links on the 404 page load the page directly instead of prefetching the static homepage as an app route.
+- Homepage fonts load earlier and stay cached. Images use AVIF where supported, and browsers without WebMCP skip its tool catalog.
 - Keyboard focus on Skip to content now shows a compact link above the navigation, instead of hiding it under the dock.
 - Local HTTP visits to the homepage now keep CSS, images, and scripts on HTTP. Safari no longer tries to reload those files over HTTPS, which left the page unstyled.
 - Updated Next.js and eslint-config-next to 16.4.2 so this site picks up the October 14, 2026 Next.js security patches (including two unauthenticated RCE fixes that were not in 16.3.8). Pinned patched transitive versions of undici, js-yaml, and browserslist. vitest stays on 4.1.11. Project category chips now leave a history entry, so browser back and forward restore the previous filter.
