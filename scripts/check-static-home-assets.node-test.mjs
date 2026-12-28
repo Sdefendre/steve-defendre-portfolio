@@ -113,7 +113,7 @@ test("keeps hidden navigation and below-fold project images out of the eager pre
   );
   assert.match(
     html,
-    /<img[^>]+alt="Preview of the Defendre Solutions project"[^>]+loading="lazy"/,
+    /<img[^>]+alt="Preview of the Cadence project"[^>]+loading="lazy"/,
   );
 });
 
@@ -148,15 +148,15 @@ for (const mutation of [
   {
     path: "src/utils/url.ts",
     before: "if (!href) return false;",
-    after: 'if (!href || href.includes("braidsbyrose.com")) return false;',
-    assertHtml(html) { assert.doesNotMatch(html, /href="https:\/\/braidsbyrose.com\/?"/); },
+    after: 'if (!href || href.includes("github.com/Sdefendre/cadence")) return false;',
+    assertHtml(html) { assert.doesNotMatch(html, /href="https:\/\/github\.com\/Sdefendre\/cadence\/?"/); },
   },
 ]) {
   test(`prebuild regenerates rendered behavior after changing ${mutation.path}`, () => {
     const directory = temporaryCopy();
     try {
       const originalHtml = readHtml(directory);
-      if (mutation.path.endsWith("url.ts")) assert.match(originalHtml, /href="https:\/\/braidsbyrose.com\/?"/);
+      if (mutation.path.endsWith("url.ts")) assert.match(originalHtml, /href="https:\/\/github\.com\/Sdefendre\/cadence\/?"/);
       const path = join(directory, mutation.path);
       writeFileSync(path, readFileSync(path, "utf8").replace(mutation.before, mutation.after));
       assert.throws(() => check(directory), /Static homepage inputs changed/);

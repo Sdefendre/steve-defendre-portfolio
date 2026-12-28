@@ -30,7 +30,7 @@ export default function Sidebar() {
               Steve Defendre
             </p>
             <p className="mt-0.5 hidden truncate text-[0.68rem] font-bold uppercase tracking-[0.12em] text-[var(--muted)] xl:block">
-              Full-stack developer
+              Software engineer
             </p>
           </div>
         </div>

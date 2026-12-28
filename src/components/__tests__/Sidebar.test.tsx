@@ -73,7 +73,7 @@ describe('Sidebar', () => {
     render(<Sidebar />);
 
     expect(screen.getByText('Steve Defendre')).toBeInTheDocument();
-    expect(screen.getByText('Full-stack developer')).toBeInTheDocument();
+    expect(screen.getByText('Software engineer')).toBeInTheDocument();
     expect(screen.getByText('Available')).toBeInTheDocument();
     const headshot = screen.getByAltText('Steve Defendre');
     expect(headshot).toBeInTheDocument();

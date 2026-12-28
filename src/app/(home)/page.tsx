@@ -9,15 +9,26 @@ const constellationPlacement = [
   "lg:col-span-5 lg:mt-16",
   "lg:col-span-5",
   "lg:col-span-7 lg:mt-10",
+  "lg:col-span-7",
+  "lg:col-span-5 lg:mt-10",
 ] as const;
 
 export default function Home() {
-  const selectedProjects = projects.slice(0, 4);
-  const liveProjectCount = projects.filter((project) => project.status === "Live").length;
-  const telemetry = [
-    { label: "Studio", value: "Defendre Solutions" },
-    { label: "Showcase", value: `${projects.length} public builds` },
-    { label: "Live now", value: `${liveProjectCount} active links` },
+  const selectedProjects = projects.slice(0, 6);
+  const profile = [
+    { label: "Based in", value: "Fall River, MA" },
+    { label: "Portfolio", value: `${projects.length} projects` },
+    {
+      label: "GitHub",
+      value: (
+        <ExternalLink
+          href="https://github.com/Sdefendre"
+          className="focus-ring rounded-sm underline underline-offset-4"
+        >
+          @Sdefendre
+        </ExternalLink>
+      ),
+    },
   ];
 
   return (
@@ -40,25 +51,25 @@ export default function Home() {
               </span>
               <span className="inline-flex items-center gap-2 px-1">
                 <SparklesIcon aria-hidden="true" className="h-4 w-4 text-[var(--accent)]" />
-                Veteran founder · Full-stack builder
+                Software engineer · AI researcher
               </span>
             </div>
 
-            <h1 className="max-w-[13ch] font-display text-[clamp(2.5rem,7vw,7rem)] font-medium leading-[0.92] tracking-[-0.055em] text-[var(--foreground)]">
-              I build software you can keep.
+            <h1 className="max-w-[13ch] font-display text-[clamp(2.5rem,1.6rem+5vw,6.25rem)] text-balance font-medium leading-[0.92] tracking-[-0.055em] text-[var(--foreground)]">
+              Mac apps and AI research.
             </h1>
 
             <p className="mt-5 max-w-[62ch] text-base leading-8 text-[var(--muted-foreground)] sm:text-lg">
-              I&apos;m Steve Defendre, a veteran, CS graduate, and founder of{" "}
+              I’m Steve Defendre, an Army veteran and founder of{" "}
               <ExternalLink
                 href="https://defendresolutions.com"
                 className="focus-ring rounded-sm font-semibold text-[var(--foreground)] underline decoration-[var(--accent)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--accent)]"
               >
                 Defendre Solutions
               </ExternalLink>
-              . I take loose requirements and ship booking flows, portfolios,
-              ops tools, and the other applications a small team still has to
-              run next year.
+              . I build apps for mixing music, dictating notes, and controlling
+              a Mac by voice. I also study how neural networks decide when to
+              stop computing.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -86,7 +97,7 @@ export default function Home() {
             <div className="spatial-glass relative aspect-[4/5] overflow-hidden rounded-[2.5rem] border border-[var(--border)] p-2 shadow-[0_32px_80px_var(--shadow-warm)]">
               <ResponsiveImage
                 src="/headshot.jpg"
-                alt="Steve Defendre, veteran founder and full-stack engineer"
+                alt="Steve Defendre, software engineer and Army veteran"
                 sizes="(max-width: 1023px) 320px, 22vw"
                 className="object-cover object-top p-2"
                 priority
@@ -96,7 +107,7 @@ export default function Home() {
                   Steve Defendre
                 </p>
                 <p className="mt-1 text-sm font-bold text-[var(--foreground)]">
-                  Founder · Engineer · Veteran
+                  Founder of Defendre Solutions
                 </p>
               </div>
             </div>
@@ -104,7 +115,7 @@ export default function Home() {
         </div>
 
         <dl className="mt-10 grid border-t border-[var(--border)] sm:grid-cols-3">
-          {telemetry.map((point) => (
+          {profile.map((point) => (
             <div
               key={point.label}
               className="border-b border-[var(--border)] py-5 sm:border-b-0 sm:border-r sm:px-5 sm:last:border-r-0 sm:first:pl-0"
@@ -124,19 +135,14 @@ export default function Home() {
         <div className="mb-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.62fr)] lg:items-end lg:gap-12">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
-              Selected work
+              Pinned on GitHub
             </p>
             <h2
               id="selected-work-heading"
               className="mt-3 max-w-[15ch] font-display text-[clamp(2.4rem,5vw,4.5rem)] font-medium leading-none tracking-[-0.04em] text-[var(--foreground)]"
             >
-              A few I shipped.
+              Featured projects
             </h2>
-            <p className="mt-4 max-w-[54ch] text-base leading-7 text-[var(--muted-foreground)]">
-              A current sample of studio, client, and product work. Each card
-              opens the public project page or repository; the full catalog
-              marks prototypes separately.
-            </p>
           </div>
           <div className="flex flex-col items-start gap-3 lg:items-end">
             <nav className="flex flex-wrap gap-2 lg:justify-end" aria-label="Browse projects by category">
@@ -169,6 +175,7 @@ export default function Home() {
               <ProjectCard
                 {...project}
                 variant={index === 0 ? "featured" : "compact"}
+                showRoleOutcome={false}
               />
             </div>
           ))}

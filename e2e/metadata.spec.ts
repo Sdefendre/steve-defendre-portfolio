@@ -6,21 +6,21 @@ const previewImageAlt = "Steve Defendre portfolio preview";
 const routes = [
   {
     path: "/",
-    title: "Steve Defendre | Full-stack developer",
+    title: "Steve Defendre | Software engineer and AI researcher",
     description:
-      "Veteran-owned software studio. I build web apps, booking flows, and ops tools for small teams.",
+      "Steve Defendre builds Mac and visionOS apps and researches adaptive computation. He’s an Army veteran and founder of Defendre Solutions.",
   },
   {
     path: "/about",
-    title: "About Steve Defendre | Veteran software builder",
+    title: "About Steve Defendre | Engineer and Army veteran",
     description:
-      "Steve Defendre is a military veteran, CS graduate, and founder of Defendre Solutions. He builds software for small teams that need a usable product.",
+      "Meet Steve Defendre, a software engineer, AI researcher, Army veteran, and founder of Defendre Solutions in Fall River, MA.",
   },
   {
     path: "/projects",
     title: "Projects | Steve Defendre",
     description:
-      "Client sites, studio work, and products Steve Defendre has shipped, including booking, healthcare, and local tools.",
+      "Explore Steve Defendre’s Mac and visionOS apps, AI research, developer tools, 3D maps, and client work.",
   },
   {
     path: "/contact",

@@ -3,12 +3,9 @@ import Home from "../src/app/(home)/page";
 import AnimatedBackground from "../src/components/AnimatedBackground";
 import HomeShell from "../src/components/HomeShell";
 import { PersonJsonLd } from "../src/components/PersonJsonLd";
-import { socialPreviewImage } from "../src/lib/site-metadata";
+import { siteDescription as description, siteTitle as title, socialPreviewImage } from "../src/lib/site-metadata";
 
 export function renderStaticHomeDocument(cssPath: string, fontClasses: string, canonical: string) {
-  const title = "Steve Defendre | Full-stack developer";
-  const description =
-    "Veteran-owned software studio. I build web apps, booking flows, and ops tools for small teams.";
   const image = new URL(socialPreviewImage.url, canonical).toString();
   return "<!doctype html>" + renderToStaticMarkup(
     <html lang="en" data-scroll-behavior="smooth"><head>

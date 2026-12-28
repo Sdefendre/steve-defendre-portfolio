@@ -14,7 +14,7 @@ test('About publishes Steve’s profile as Person JSON-LD', () => {
     '@type': 'Person',
     name: 'Steve Defendre',
     url: resolveSiteUrl().href,
-    jobTitle: 'Product engineer',
+    jobTitle: 'Software engineer and AI researcher',
     description: aboutFacts.summary,
     worksFor: {
       '@type': 'Organization',
@@ -34,8 +34,8 @@ test('About Page renders headings', () => {
 
 test('About Page renders founder and veteran narrative', () => {
   render(<About />)
-  expect(screen.getByText('Veteran, CS graduate, product engineer')).toBeDefined()
-  expect(screen.getByText(/military veteran, CS graduate/i)).toBeDefined()
+  expect(screen.getByText('Software engineer and AI researcher')).toBeDefined()
+  expect(screen.getByText(/an Army veteran and founder of/i)).toBeDefined()
   expect(screen.getByRole('link', { name: 'Defendre Solutions (opens in a new tab)' })).toHaveAttribute(
     'href',
     'https://defendresolutions.com'
@@ -47,7 +47,7 @@ test('About Page renders skills', () => {
   const skills = [
     "React", "Next.js", "TypeScript", "Node.js",
     "PostgreSQL", "AWS", "Docker", "Python",
-    "Tailwind CSS", "GraphQL", "REST APIs", "Git"
+    "Tailwind CSS", "GraphQL", "REST APIs", "Git", "SwiftUI", "MLX", "PyTorch", "RealityKit"
   ]
   skills.forEach(skill => {
     expect(screen.getByText(skill)).toBeDefined()
@@ -57,7 +57,7 @@ test('About Page renders skills', () => {
 test('About Page renders proof points and operating principles', () => {
   render(<About />)
   expect(screen.getByText('Founder of Defendre Solutions')).toBeDefined()
-  expect(screen.getByText(/Client sites, local AI tools/i)).toBeDefined()
+  expect(screen.getByText(/Mac apps, visionOS demos/i)).toBeDefined()
   expect(screen.getByText('Start with the outcome')).toBeDefined()
   expect(screen.getByText('Ship the next usable version')).toBeDefined()
   expect(screen.getByText('Own it after launch')).toBeDefined()
@@ -73,7 +73,7 @@ test('About Page preserves shared Open Graph metadata', () => {
     images: [{ url: '/project-previews/defendre-solutions.jpg' }],
   })
   expect(metadata.twitter).toMatchObject({
-    title: 'About Steve Defendre | Veteran software builder',
+    title: 'About Steve Defendre | Engineer and Army veteran',
     images: [
       {
         url: '/project-previews/defendre-solutions.jpg',

@@ -10,9 +10,9 @@ import { aboutFacts } from "@/data/about";
 import { createPageMetadata } from "@/lib/site-metadata";
 
 export const metadata = createPageMetadata({
-  title: "About Steve Defendre | Veteran software builder",
+  title: "About Steve Defendre | Engineer and Army veteran",
   description:
-    "Steve Defendre is a military veteran, CS graduate, and founder of Defendre Solutions. He builds software for small teams that need a usable product.",
+    "Meet Steve Defendre, a software engineer, AI researcher, Army veteran, and founder of Defendre Solutions in Fall River, MA.",
   canonical: "/about",
 });
 
@@ -39,10 +39,10 @@ export default function About() {
             />
             <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/20 bg-[color-mix(in_oklab,var(--background)_76%,transparent)] p-4 backdrop-blur-xl">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--muted-foreground)]">
-                Right now
+                Steve Defendre
               </p>
               <p className="mt-2 text-sm font-bold leading-6 text-[var(--foreground)]">
-                I turn a rough need into software a small team can run without me in the room.
+                Fall River, MA
               </p>
             </div>
           </div>
@@ -50,28 +50,29 @@ export default function About() {
           <div className="order-1 flex flex-col justify-between py-1 lg:order-2">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
-                Veteran, CS graduate, product engineer
+                {aboutFacts.headline}
               </p>
               <h1 className="mt-4 max-w-[10ch] font-display text-[clamp(3rem,6vw,6rem)] font-medium leading-[0.94] tracking-[-0.05em] text-[var(--foreground)]">
                 About me
               </h1>
               <div className="mt-7 max-w-[62ch] space-y-5 text-base leading-8 text-[var(--muted-foreground)]">
                 <p>
-                  I&apos;m Steve Defendre, a military veteran, CS graduate, and
-                  founder of{" "}
+                  I’m Steve Defendre, an Army veteran and founder of{" "}
                   <ExternalLink
-                    href="https://defendresolutions.com"
+                    href={aboutFacts.studioUrl}
                     className="focus-ring rounded-sm font-bold text-[var(--foreground)] underline decoration-[var(--accent)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--accent)]"
                   >
-                    Defendre Solutions
+                    {aboutFacts.studioName}
                   </ExternalLink>
-                  . I build for founders and small businesses that need someone
-                  who can take a messy request and ship a product they can use.
+                  . I build Mac and visionOS apps. With Cadence, you can pull a drum
+                  track out of a recording. With Tandem, you can tell your Mac what
+                  to do and follow each action as it happens.
                 </p>
                 <p>
-                  I do the product calls and the engineering. I scope the work,
-                  design the path, build the UI, wire the backend, and leave
-                  something you can maintain after launch.
+                  My research asks how a neural network can decide when to stop
+                  computing. In three preregistered studies, I could measure
+                  changes inside the network, but using that signal to choose
+                  when to stop showed no measurable benefit.
                 </p>
               </div>
             </div>

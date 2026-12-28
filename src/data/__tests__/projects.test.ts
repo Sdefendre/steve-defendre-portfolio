@@ -16,14 +16,23 @@ const repositoryRoot = path.resolve(
 const publicDirectory = path.join(repositoryRoot, 'public');
 
 describe('Projects Data', () => {
-  it('preserves the complete current-main project catalog', () => {
+  it('places the six GitHub pins first and preserves studio and client projects', () => {
     expect(projects.map((project) => project.title)).toEqual([
-      'Defendre Solutions',
-      'FreeVoiceTranscribe',
+      'Cadence',
+      'Tandem',
       'Apple App Intents Skill',
-      'BraidsbyRose',
+      'JGAR',
+      'FreeVoiceTranscribe',
+      'LingBot Spatial',
+      'MLX Recurrent Diffusion',
+      'Voice Butler',
+      'Spindle City',
+      'UMB Campus 3D',
+      'Houseview',
       'Traces',
       'WealthWise',
+      'Defendre Solutions',
+      'BraidsbyRose',
       'Velocity Care LLC',
       'Command.AI',
     ]);
@@ -109,8 +118,8 @@ describe('Projects Data', () => {
     });
   });
 
-  it('should include studio proof for the featured project', () => {
-    const [featuredProject] = projects;
+  it('should include studio proof in the full catalog', () => {
+    const featuredProject = projects.find((project) => project.category === 'Studio')!;
 
     expect(featuredProject.title).toBe('Defendre Solutions');
     expect(featuredProject.role).toMatch(/Founder/i);
@@ -145,6 +154,7 @@ describe('Projects Data', () => {
     expect(wealthwise?.image).toBe('/project-previews/wealthwise.jpg');
     expect(wealthwise?.url).not.toMatch(/github\.com\/Sdefendre\/Wealthwise/i);
     expect(catalogText).toMatch(/No Plaid/);
+    expect(catalogText).not.toMatch(/PDF/i);
     expect(catalogText).toMatch(/bundled sample/i);
     expect(catalogText).toMatch(/not a live balance/i);
     expect(catalogText).not.toMatch(/Plaid connects|open source/i);
@@ -158,6 +168,42 @@ describe('Projects Data', () => {
           .map((project) => [project.title, { url: project.url, ctaLabel: project.ctaLabel }]),
       ),
     ).toEqual({
+      'Cadence': {
+        url: 'https://github.com/Sdefendre/cadence',
+        ctaLabel: 'View on GitHub',
+      },
+      'Tandem': {
+        url: 'https://github.com/Sdefendre/tandem',
+        ctaLabel: 'View on GitHub',
+      },
+      'JGAR': {
+        url: 'https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/',
+        ctaLabel: 'Read the paper and try the simulator',
+      },
+      'LingBot Spatial': {
+        url: 'https://github.com/Sdefendre/lingbot-vision-pro',
+        ctaLabel: 'View on GitHub',
+      },
+      'MLX Recurrent Diffusion': {
+        url: 'https://github.com/Sdefendre/steve-mlx-recurrent-diffusion',
+        ctaLabel: 'View on GitHub',
+      },
+      'Voice Butler': {
+        url: 'https://github.com/Sdefendre/voice-butler-skill',
+        ctaLabel: 'View on GitHub',
+      },
+      'Spindle City': {
+        url: 'https://sdefendre.github.io/spindle-city/',
+        ctaLabel: 'Play in your browser',
+      },
+      'UMB Campus 3D': {
+        url: 'https://sdefendre.github.io/umb-campus-3d/',
+        ctaLabel: 'Try a demo schedule',
+      },
+      'Houseview': {
+        url: 'https://listing-in-3d.vercel.app/',
+        ctaLabel: 'Tour the homes',
+      },
       'Defendre Solutions': {
         url: 'https://defendresolutions.com',
         ctaLabel: 'Visit studio',
@@ -198,6 +244,6 @@ describe('Projects Data', () => {
   });
 
   it('exports a stable category list for filtering', () => {
-    expect(projectCategories).toEqual(['Studio', 'Client', 'Product']);
+    expect(projectCategories).toEqual(['Product', 'Research', 'Tools', 'Studio', 'Client']);
   });
 });

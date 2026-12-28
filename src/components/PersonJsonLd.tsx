@@ -8,7 +8,7 @@ export function PersonJsonLd({ url = resolveSiteUrl().href }: { url?: string }) 
     "@type": "Person",
     name: aboutFacts.name,
     url,
-    jobTitle: "Product engineer",
+    jobTitle: "Software engineer and AI researcher",
     description: aboutFacts.summary,
     worksFor: {
       "@type": "Organization",

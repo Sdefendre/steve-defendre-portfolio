@@ -6,8 +6,8 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    const work = page.getByRole("region", { name: "A few I shipped." });
-    const preview = work.getByAltText("Preview of the Defendre Solutions project");
+    const work = page.getByRole("region", { name: "Featured projects" });
+    const preview = work.getByAltText("Preview of the Cadence project");
     const box = await preview.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.width / box!.height).toBeCloseTo(1.6, 1);
@@ -24,7 +24,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await page.goto("/projects");
     await page.evaluate(() => document.fonts.ready);
     const articles = page.getByRole("article");
-    await expect(articles).toHaveCount(8);
+    await expect(articles).toHaveCount(17);
     for (const article of await articles.all()) {
       await expect(article.getByTestId("project-status")).toHaveCount(1);
       const description = article.locator("a p").first();

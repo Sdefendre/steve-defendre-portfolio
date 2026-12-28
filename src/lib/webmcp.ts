@@ -2,6 +2,7 @@ import { aboutFacts } from "@/data/about";
 import { primaryNavItems } from "@/data/navigation";
 import {
   isProjectCategory,
+  projectCategories,
   listPublicProjects,
   projectsFilterHref,
   filterProjectCatalog,
@@ -59,8 +60,8 @@ const filterProjectsInputSchema = {
   properties: {
     category: {
       type: "string",
-      enum: ["Studio", "Client", "Product"],
-      description: "Existing project category chips on /projects: Studio, Client, or Product.",
+      enum: [...projectCategories],
+      description: "Project category on /projects.",
     },
   },
 } as const;
@@ -142,13 +143,13 @@ export function createFilterProjectsTool({ navigate }: PortfolioToolDependencies
     name: "filter-projects",
     title: "Filter projects",
     description:
-      "Filter the same public catalog used by /projects, using the existing Studio / Client / Product chips, and open that filtered view.",
+      "Filter the same public catalog used by /projects, using the selected category, and open that filtered view.",
     inputSchema: filterProjectsInputSchema,
     async execute(input, { signal }) {
       throwIfAborted(signal);
       const category = readRequiredString(input, "category");
       if (!isProjectCategory(category)) {
-        throw new Error("Unknown category. Use Studio, Client, or Product.");
+        throw new Error(`Unknown category. Use one of ${projectCategories.join(", ")}.`);
       }
 
       const href = projectsFilterHref(category);

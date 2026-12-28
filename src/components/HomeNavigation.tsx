@@ -30,7 +30,7 @@ export default function HomeNavigation({ activeHref = "/" }: { activeHref?: stri
             </div>
             <div className="hidden min-w-0 lg:block">
               <p className="truncate font-display text-[1.02rem] font-semibold leading-tight text-[var(--foreground)]">Steve Defendre</p>
-              <p className="mt-0.5 hidden truncate text-[0.68rem] font-bold uppercase tracking-[0.12em] text-[var(--muted)] xl:block">Full-stack developer</p>
+              <p className="mt-0.5 hidden truncate text-[0.68rem] font-bold uppercase tracking-[0.12em] text-[var(--muted)] xl:block">Software engineer</p>
             </div>
           </div>
 
