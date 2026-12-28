@@ -9,6 +9,7 @@ About is the bio at `/about`. A visitor reads who Steve is, how a project is tak
 - `about-skills` lists Mac and visionOS, AI research, Interface, Systems, Delivery, and Infrastructure with their skill names.
 - `about-skip` reveals Skip to content on first Tab and moves focus to `#main-content`.
 - `about-external` discloses new-tab GitHub and Defendre Solutions links without changing the visible words.
+- `about-portrait` serves the mobile portrait once at `w=256` (1x DPR) and keeps the heading above the portrait below `lg`.
 
 ## How to get to it (user POV)
 
@@ -29,15 +30,16 @@ Preconditions:
 - **Proof points.** Visible pairs are Studio / `Founder of Defendre Solutions`, What I ship / `Mac apps, visionOS demos, and developer tools`, and Based in / `Fall River, MA`.
 - **Phases.** Heading `How I take a project.` is visible. Headings `Start with the outcome`, `Ship the next usable version`, and `Own it after launch` appear in that order, with `Phase 01` through `Phase 03`.
 - **Skills.** Heading `What I use` is visible. Lists named `Mac and visionOS skills`, `AI research skills`, `Interface skills`, `Systems skills`, `Delivery skills`, and `Infrastructure skills` contain `Swift`, `MLX`, `React`, `TypeScript`, `Git`, and `PostgreSQL` respectively.
-- **Skip link.** Run `npx playwright test e2e/accessibility.spec.ts --project=chromium -g "skip link"`. First Tab focuses `Skip to content`. Enter updates the URL to `#main-content` and focuses `#main-content`.
+- **Skip link.** Run `npx playwright test e2e/accessibility.spec.ts --project=chromium -g "skip link"`. Two tests run (covering `/about`, plus `/` and `/this-page-does-not-exist`). First Tab focuses `Skip to content` as a fixed pill above the docks; Enter on `/about` updates the URL to `#main-content` and focuses `#main-content`.
 - **New-tab disclosure.** Run `npx playwright test e2e/accessibility.spec.ts --project=chromium -g "new-tab links"`. The spec sets `1600×1000`. At that width the GitHub link name is `GitHub (opens in a new tab)` and three links named `Defendre Solutions (opens in a new tab)` exist. The second of those still displays the visible text `Defendre Solutions`. At `1440×1000` the GitHub link is not found by role and only two studio links exist.
-- **Mobile portrait.** Run `npx playwright test e2e/image-optimization.spec.ts --project=chromium -g "mobile About"`. At `390×844` the page fetches `/headshot.jpg` once at `w=256`.
+- **Mobile portrait.** Run `npx playwright test e2e/image-optimization.spec.ts --project=chromium -g "mobile About"`. At `390×844` (1x DPR under Desktop Chrome) the page fetches `/headshot.jpg` once at `w=256`.
 - **Proof.** Save a screenshot of the About me header and the three phases into `evidence/about/`. Keep the skip-link Playwright output if you ran that spec.
 
 ## Gotchas
 
 - About lives in the site layout, not the static home shell. Sidebar (from `md` up) and MobileNav (below `md`) both mount. Query the visible `Primary navigation` only.
 - The about portrait alt text is `Steve Defendre, founder of Defendre Solutions`. Home uses a different alt string. Do not reuse the home alt here. `getByAltText("Steve Defendre")` also matches the mounted dock avatar at every viewport (it is CSS-hidden below `md`, not unmounted), so pass the full string with `exact: true`.
+- `Fall River, MA` renders twice on `/about` (the portrait caption and the `Based in` proof point), so an unscoped `getByText("Fall River, MA")` fails strict mode. Scope to `dl` or use `.first()` / `.last()`.
 - WebMCP `get-about` returns the same facts from `src/data/about.ts`. That return value is not a visit to `/about`. Drive the page.
 - Skip-link visibility is focus-driven (visually hidden until focus). Looking at a screenshot without sending Tab will miss it. After Tab, the compact `Skip to content` pill should sit above the dock, not under it.
 - WebKit uses `Alt+Tab` for the first focus move in `e2e/accessibility.spec.ts`. Chromium uses `Tab`.

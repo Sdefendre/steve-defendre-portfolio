@@ -35,7 +35,7 @@ Preconditions:
 - **Full list link.** Choose `View the full project list`. Run `page.getByRole("link", { name: "View the full project list" }).click()`. Same `/projects` result as View projects.
 - **Primary nav.** From `/` at `1440×1000`, choose the visible `About` link. Run `page.getByRole("navigation", { name: "Primary navigation" }).filter({ visible: true }).getByRole("link", { name: "About" }).click()`. The URL is `/about`.
 - **Scripted metadata.** Run `npx playwright test e2e/metadata.spec.ts --project=chromium -g "/ emits"`. Exactly one test runs. The home title and description match the `/` row in that spec.
-- **Proof.** Save `$BASE_URL/` HTML and a screenshot that shows the H1 plus both CTAs into `evidence/home/`. The artifacts identify Steve Defendre and the two buttons.
+- **Proof.** Save `$BASE_URL/` HTML and a screenshot that shows the H1 plus both CTAs into `evidence/home/`. The artifacts identify Steve Defendre and the two hero CTA links.
 
 ## Gotchas
 
@@ -44,6 +44,8 @@ Preconditions:
 - `getByAltText("Steve Defendre")` matches both the hero portrait (`Steve Defendre, software engineer and Army veteran`) and the mounted desktop dock avatar (`Steve Defendre`) at every viewport, because the dock avatar is CSS-hidden below `md` rather than unmounted. Pass the full hero alt string with `exact: true`.
 - The studio name on home is an external link. Its accessible name is `Defendre Solutions (opens in a new tab)`. The footer sits inside `main` and carries a second link with that name. The dock adds a third from `2xl`. A `main` scope still matches two links. Use `.first()` before you read the `href`. Following the link leaves this origin. Reading the `href` `https://defendresolutions.com` is enough.
 - Selected work stacks vertically below the `lg` breakpoint. There is no horizontal snap row. Assert titles, not position.
+- Featured project cards on `/` are bare links inside the `Featured projects` region with no `<article>` wrapper (unlike `/projects`), so `getByRole("article")` returns 0 on `/`.
+- Hero telemetry `@Sdefendre` is a new-tab external link whose accessible name is `@Sdefendre (opens in a new tab)`.
 - The category shortcut links share their names with the filter buttons on `/projects` and with the category chips on each card. Scope to the `Browse projects by category` nav on home and to role `button` on `/projects`.
 - The missing-page screen has two links named `Home`, one in its recovery nav and one in the dock. Scope to `page.getByRole("main")` for the recovery link.
 - Do not treat `npm run dev` on port 3000 as this instance unless launch started it.

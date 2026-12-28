@@ -48,7 +48,7 @@ Pass means:
 
 - private, strictly validated `instance.json` exists for this run and checkout
 - the direct server process matches its saved kernel start time (plus boot identity), executable, user, command hash, and working directory
-- the process is the sole discovered listener on the selected port (macOS and Linux use `lsof`; Linux also unions in `/proc/net/tcp*` LISTEN sockets mapped through `/proc/*/fd`, because `lsof` 4.95 on Ubuntu 24.04 drops any task whose kernel name holds an unbalanced `(` and `next start` names itself `next-server (v16.5.0)`, which truncates to `next-server (v1`; a LISTEN socket on the port that maps to no inspectable process fails closed. Identity uses public `libproc`, `ps`/`lsof` on macOS and `/proc` on Linux)
+- the process is the sole discovered listener on the selected port (macOS and Linux use `lsof`; Linux also unions in `/proc/net/tcp*` LISTEN sockets mapped through `/proc/*/fd`, because `lsof` 4.95 on Ubuntu 24.04 drops any task whose kernel name holds an unbalanced `(` and `next start` names itself `next-server (v16.5.2)`, which truncates to `next-server (v1`; a LISTEN socket on the port that maps to no inspectable process fails closed. Identity uses public `libproc`, `ps`/`lsof` on macOS and `/proc` on Linux)
 - `GET` `/`, `/about`, `/projects`, `/contact` each return 200
 - those four documents have the titles in `e2e/metadata.spec.ts`
 - home HTML includes `Mac apps and AI research.`
@@ -78,8 +78,8 @@ Stable handles from this repo:
 | Project filters | Role `group`, name `Project category filters`. Buttons `All`, `Product`, `Research`, `Tools`, `Studio`, `Client` with `aria-pressed`. |
 | Filter status | `aria-live="polite"` text. All: `Showing 17 of 17 projects`. Client: `Showing 2 Client projects`. Studio: `Showing 1 Studio project`. Product: `Showing 10 Product projects`. Research shows `Showing 2 Research projects`. Tools shows `Showing 2 developer tools`. |
 | Filter URL | All: `/projects`. Client: `/projects?category=Client`. The other categories follow the same `?category=` shape. Unknown values parse as All. |
-| Project cards | Role `article`. Card links use `aria-label` `{ctaLabel} for {title} (opens in new tab)`. |
-| Case study | First `details` on the visible list. Summary accessible name includes `Challenge, approach, and impact for {title}`. Open state has `open`. Then exact text `Challenge`, `Approach`, `Impact`. |
+| Project cards | Role `article` on `/projects` (bare external links inside region `Featured projects` on `/`). Card links use `aria-label` `{ctaLabel} for {title} (opens in new tab)`. |
+| Case study | First `details` on the visible list. Summary accessible name includes `Challenge, approach, and impact for {title}`. Open state has `open`. Reveals `Role`, `Outcome`, `Challenge`, `Approach`, and `Impact`. |
 | Contact H1 | Role `heading` level 1, name `Tell me what you need built.` |
 | Contact fields | Labels `Your name`, `Email address`, `Project type`, `Budget range`, `Message` |
 | Prepare draft | Role `button`, name `Prepare email draft`. Busy name is `Preparing draft`. |

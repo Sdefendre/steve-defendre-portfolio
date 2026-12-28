@@ -23,7 +23,7 @@ This directory is the maintained source for verifying visitor-facing behavior of
 - Use retrying Playwright assertions (`toBeVisible`). Reveal animations start at opacity 0, so a one-shot `isVisible()` can miss copy that is already in the DOM.
 - Interactive proof uses the same roles in a browser at the viewport the feature names.
 - Two nodes named `Primary navigation` exist on every page. Drive the visible one.
-- Restore nothing after contact or filter work. There is no server state. Reload `/projects` if you need All again.
+- Restore nothing after contact or filter work. There is no server state. Open `/projects` (or click `All`) if you need All again; reloading a filtered `/projects?category=...` URL keeps that filter.
 - Do not remove proof artifacts during cleanup.
 
 ## Proof and skip reporting
@@ -49,7 +49,7 @@ Keep implementation details out of the map. Name only user paths, stable handles
 ## Features
 
 - [Home](./home.md) covers the static intro, selected work, the category shortcuts, and the two home CTAs.
-- [About](./about.md) covers bio, how-I-build phases, skills, and skip-link focus.
+- [About](./about.md) covers bio, how-I-build phases, skills, skip-link focus, new-tab disclosure, and mobile portrait optimization.
 - [Projects](./projects.md) covers category filters, the filtered URL, Back/Forward restoring the previous chip, and an inline case study.
 - [Contact](./contact.md) covers validation, the draft-size limit, no-JS/hydration fallback, copy-email, and the mailto draft that does not send.
 - [Consent](./consent.md) covers the first-visit analytics bar, mobile/tablet footer clearance, Accept/Decline, and the stored choice.

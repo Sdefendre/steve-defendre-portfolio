@@ -14,7 +14,7 @@ Projects is the catalog at `/projects`. A visitor filters by Product, Research, 
 - `projects-url-entry` opens `/projects?category=Client` and lands on the Client chip already pressed.
 - `projects-history` restores the previous chip, count, and `?category=` URL on browser Back and Forward.
 - `projects-case-study` opens the first visible case study and reveals Challenge, Approach, and Impact.
-- `projects-prototype-label` keeps Traces and WealthWise marked Prototype without live-deployment alt text.
+- `projects-prototype-label` keeps Prototype projects (`LingBot Spatial`, `MLX Recurrent Diffusion`, `Traces`, and `WealthWise`) marked `Prototype` without live-deployment alt text.
 
 ## How to get to it (user POV)
 
@@ -46,14 +46,15 @@ Preconditions:
 - **Tools filter.** Choose `Tools`. Check `/projects?category=Tools`, `Showing 2 developer tools`, Apple App Intents Skill, and Voice Butler. The Apple card link is named `Get the skill for Apple App Intents Skill (opens in new tab)` and its `project-status` is `Live`.
 - **Reset.** Choose `All`. Run `page.getByRole("button", { name: "All", exact: true }).click()`. Count text, article count, and URL return to the All state.
 - **History.** From All, choose `Client`, then `Product`. Run `page.goBack()` and wait for `page.waitForURL("**/projects?category=Client")`. Text `Showing 2 Client projects` is visible, article count is `2`, and button `Client` is `aria-pressed=true`. `page.goForward()` restores Product the same way.
-- **Case study.** History leaves Product pressed. Choose `Client` again, wait for `page.waitForURL("**/projects?category=Client")`, then open the first `details`. Run `page.getByRole("button", { name: "Client", exact: true }).click()` and `page.locator("details").first().locator("summary").click()`. That `details` has attribute `open`. Text `Challenge`, `Approach`, and `Impact` is visible inside it. The first Client case study belongs to BraidsbyRose.
-- **Scripted path.** Run `npx playwright test e2e/projects.spec.ts --project=chromium`. That spec asserts `Showing 17 of 17 projects`, clicks Client, waits for `/projects?category=Client`, asserts the two-article count and pressed chip, then Product with its URL, Back and Forward between those two URLs, re-clicks Client, and opens the first case study. It also follows Research and Tools links from home on mobile and reloads each URL. Check Studio and All separately.
-- **Prototype honesty.** Run `npx playwright test e2e/accessibility.spec.ts --project=chromium -g "prototype preview"`. Traces and WealthWise show `project-status` text `Prototype`. Image alts are `Preview of the Traces project` and `Preview of the WealthWise project`. Those alts do not contain `live`.
+- **Case study.** History leaves Product pressed. Choose `Client` again, wait for `page.waitForURL("**/projects?category=Client")`, then open the first `details`. Run `page.getByRole("button", { name: "Client", exact: true }).click()` and `page.locator("details").first().locator("summary").click()`. That `details` has attribute `open`. Text `Role`, `Outcome`, `Challenge`, `Approach`, and `Impact` is visible inside it. The first Client case study belongs to BraidsbyRose.
+- **Scripted path.** Run `npx playwright test e2e/projects.spec.ts --project=chromium`. Four tests run: (1) All count, Client/Product filtering, Back/Forward history, and opening the first case study; (2) all 17 `<article>` tags present inside `<main>` in the first HTML (no streamed fallback jump), zero RSC refetches on chip clicks, and clicking an already-active chip adds no duplicate history entry; (3–4) following `Research` and `Tools` links from home on mobile (`390×844`) and verifying each filter persists across reload. Check Studio and All separately.
+- **Prototype honesty.** Run `npx playwright test e2e/accessibility.spec.ts --project=chromium -g "prototype preview"`. That spec asserts `Traces` and `WealthWise` show `project-status` text `Prototype` with image alts `Preview of the Traces project` and `Preview of the WealthWise project` (no `live` wording). `LingBot Spatial` and `MLX Recurrent Diffusion` are also `Prototype` with the same `Preview of the {title} project` alt pattern; check them too when auditing all four prototypes.
 - **Proof.** Capture the Client filtered view. Save `evidence/projects/client.aria.txt` or the Playwright output, plus a screenshot that shows `Showing 2 Client projects`, two articles, and an open case study. Record the URL in the same folder.
 
 ## Gotchas
 
-- Chip clicks push the `?category=` URL (All goes to `/projects` with no query). The live region and article count can update before the address bar does. Wait for the URL before reading `page.url()`.
+- Chip clicks update the `?category=` URL synchronously via `window.history.pushState` (All goes to `/projects` with no query) with zero RSC refetches, and clicking the already-active chip is a no-op (no duplicate Back entry). Keep `page.waitForURL(...)` after Back/Forward or cross-page navigation.
+- `Voice Butler` has no preview image (it renders an initials fallback), so `<img>` count is 16 on `All` and 1 on `Tools`, not 17 and 2.
 - On `/projects`, status and case-study `dt` labels (`Role`, `Outcome`, `Challenge`, `Approach`, `Impact`) sit in `uppercase` rows. DOM and Playwright `toHaveText` are `Live` / `Prototype` and title-case labels; `innerText()` returns uppercase strings (`LIVE`, `PROTOTYPE`, `ROLE`, `OUTCOME`, `CHALLENGE`, `APPROACH`, `IMPACT`). Prefer `toHaveText`.
 - Filter buttons share names with category chips on each card. Use `getByRole("button", { name: "Client", exact: true })`, not `getByText("Client")`.
 - Count copy is singular for one match: `Showing 1 Studio project`. Do not assert `projects` on Studio.

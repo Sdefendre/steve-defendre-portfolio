@@ -35,10 +35,12 @@ Preconditions:
 
 ## Gotchas
 
-- Server HTML starts with the bar `hidden`. A curl of `/` will not show it. Wait for the complementary landmark after load.
+- Server HTML includes the bar markup with the `hidden` attribute set, so curl HTML shows it hidden until client JS removes `hidden`. Wait for the complementary landmark after load.
 - The bar is not a dialog. Query `getByRole("complementary", { name: "Analytics consent" })`, then the `Accept` and `Decline` buttons.
 - A stored choice from an earlier run hides the bar. Use a new context, or clear `portfolio-analytics-consent`, before calling the path unreachable.
 - Local launch without `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST` still shows the bar. Accept hides it and does not load a tracker. Do not treat a missing PostHog network call as a failed click.
-- Production home injects a configured host into the static document. Site routes still show the same bar. Visitor proof is the hide and the stored value, not a PostHog request.
+- Production home injects the configured key and host into the static document. Site routes still show the same bar. Visitor proof is the hide and the stored value, not a PostHog request.
+- If `localStorage` throws (strict privacy mode or storage quota), the bar still shows on load and `Accept` / `Decline` still hide it for the current page load without throwing (`Accept` still initializes PostHog when configured), but the choice cannot persist across reload.
+- Vercel Analytics (`/_vercel/insights/script.js`) is separate from PostHog consent; network checks after `Decline` should only verify no PostHog requests fire.
 - On `390×844` the bar sits above the mobile dock. Do not click Accept or Decline as a stand-in for Home, About, Projects, or Contact.
 - Extra bottom scroll clearance below `64rem` (`1024px`) applies only while the unanswered notice is visible; accepting or declining removes that padding.
