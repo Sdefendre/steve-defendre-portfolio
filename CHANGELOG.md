@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Scrolling is much smoother on every page. Only the navigation and the analytics notice blur what is behind them now, and the drifting background no longer re-blurs on each frame.
 - The project list arrives with the page instead of after it, so the footer no longer jumps and the list shows without JavaScript.
 - Project filters respond without reloading the page, and choosing the active filter again does nothing.
-- The contact form no longer says a draft was requested after you edit it.
+- The contact form no longer says a draft was requested after you edit it, including edits made while the draft is still being prepared.
 - Links on the 404 page load the page directly instead of prefetching the static homepage as an app route.
 - Homepage fonts load earlier and stay cached. Images use AVIF where supported, and browsers without WebMCP skip its tool catalog.
 - Keyboard focus on Skip to content now shows a compact link above the navigation, instead of hiding it under the dock.

@@ -133,7 +133,11 @@ export function ContactComposer() {
     applyDraftErrors(nextValues);
 
     // Edits are not in the draft that was already handed to the mail app.
-    if (status === "ready" || status === "handoff-error") {
+    if (status === "preparing" || status === "ready" || status === "handoff-error") {
+      if (readyTimer.current) {
+        clearTimeout(readyTimer.current);
+        readyTimer.current = null;
+      }
       setStatus("idle");
     }
   }
