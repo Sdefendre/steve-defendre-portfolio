@@ -157,6 +157,9 @@ describe("ContactComposer", () => {
     expect(screen.getByRole("status")).not.toHaveTextContent(/message sent|email sent/i);
     expect(screen.getByRole("button", { name: /prepare email draft/i })).toBeInTheDocument();
     expect(form).toHaveAttribute("aria-busy", "false");
+
+    fireEvent.change(screen.getByLabelText(/your name/i), { target: { value: "Steve Edited" } });
+    expect(screen.getByRole("status")).toHaveTextContent(/opens a draft in your email app/i);
   });
 
   it("clears the preparing timer when the composer unmounts", () => {

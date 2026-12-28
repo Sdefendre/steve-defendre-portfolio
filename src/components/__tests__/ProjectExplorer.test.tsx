@@ -4,12 +4,10 @@ import ProjectExplorer from "../ProjectExplorer";
 import type { Project, ProjectCategory } from "@/data/projects";
 
 const navigation = vi.hoisted(() => ({
-  push: vi.fn(),
   params: new URLSearchParams(),
 }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: navigation.push }),
   useSearchParams: () => navigation.params,
 }));
 
@@ -77,7 +75,8 @@ const projects: Project[] = [
 
 describe("ProjectExplorer", () => {
   beforeEach(() => {
-    navigation.push.mockReset();
+    vi.restoreAllMocks();
+    window.history.replaceState(null, "", "/projects");
     navigation.params = new URLSearchParams();
   });
 
@@ -102,6 +101,7 @@ describe("ProjectExplorer", () => {
   });
 
   it("filters projects by category and updates the visible count", () => {
+    const pushState = vi.spyOn(window.history, "pushState");
     render(<ProjectExplorer projects={projects} categories={categories} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Client" }));
@@ -113,7 +113,12 @@ describe("ProjectExplorer", () => {
     expect(screen.getByText("Showing 1 Client project")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /visit site for beta care/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /visit studio for alpha launch/i })).not.toBeInTheDocument();
-    expect(navigation.push).toHaveBeenCalledWith("/projects?category=Client", { scroll: false });
+    expect(pushState).toHaveBeenCalledTimes(1);
+    expect(pushState).toHaveBeenCalledWith(null, "", "/projects?category=Client");
+
+    // Pressing the active chip again must not leave a dead Back step.
+    fireEvent.click(screen.getByRole("button", { name: "Client" }));
+    expect(pushState).toHaveBeenCalledTimes(1);
   });
 
   it("shows an empty state when a filter has no matches and allows reset", () => {

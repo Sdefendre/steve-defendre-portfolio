@@ -16,6 +16,14 @@ describe("global spatial CSS contracts", () => {
     );
   });
 
+  it("limits live backdrop blur to fixed overlays and never animates a filter", () => {
+    const blurRules = [...css.matchAll(/([^{}]+)\{[^{}]*backdrop-filter:\s*blur\(28px\)[^{}]*\}/g)];
+    expect(blurRules).toHaveLength(1);
+    expect(blurRules[0][1]).toContain(".spatial-dock");
+    expect(blurRules[0][1]).toContain("#posthog-consent .spatial-glass");
+    expect(css).not.toMatch(/\.spatial-orb\s*\{[^}]*(?:filter|mix-blend-mode):/);
+  });
+
   it("removes redesigned motion while keeping reveal content visible", () => {
     const reducedMotion = section(
       "@media (prefers-reduced-motion: reduce)",

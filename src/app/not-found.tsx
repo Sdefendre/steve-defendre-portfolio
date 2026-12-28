@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { headers } from "next/headers";
 import { BriefcaseIcon, EnvelopeIcon, HomeIcon } from "@heroicons/react/24/outline";
 import HomeNavigation from "@/components/HomeNavigation";
@@ -83,13 +82,13 @@ export default async function NotFound() {
                   <ul className="grid grid-cols-2 gap-3 sm:flex sm:flex-row sm:flex-wrap">
                     {recoveryLinks.map((link) => (
                       <li key={link.href} className="last:col-span-2 sm:last:col-span-1">
-                        <Link
+                        <a
                           href={link.href}
                           className="spatial-glass focus-ring group inline-flex min-h-12 w-full items-center gap-3 rounded-full border border-[var(--border)] px-5 text-sm font-bold text-[var(--foreground)] transition-[transform,background-color] duration-300 hover:-translate-y-1 hover:bg-[var(--surface-elevated)] active:translate-y-0 sm:w-auto"
                         >
                           <link.icon aria-hidden="true" className="h-4 w-4 text-[var(--accent)]" />
                           {link.label}
-                        </Link>
+                        </a>
                       </li>
                     ))}
                   </ul>

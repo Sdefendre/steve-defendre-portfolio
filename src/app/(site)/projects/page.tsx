@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import ProjectExplorer from "@/components/ProjectExplorer";
 import { projectCategories, projects } from "@/data/projects";
 import { createPageMetadata } from "@/lib/site-metadata";
@@ -11,9 +10,7 @@ export const metadata = createPageMetadata({
 });
 
 export default function Projects() {
-  return (
-    <Suspense>
-      <ProjectExplorer projects={projects} categories={projectCategories} />
-    </Suspense>
-  );
+  // No Suspense: this route renders per request, and a boundary streams the
+  // catalog in after an empty shell, which shifts the footer.
+  return <ProjectExplorer projects={projects} categories={projectCategories} />;
 }

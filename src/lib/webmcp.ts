@@ -9,6 +9,7 @@ import {
   projects,
 } from "@/data/projects";
 import { primaryContactEmail } from "@/data/socials";
+import { getDocumentModelContext } from "@/lib/webmcp-context";
 
 export const portfolioToolNames = [
   "list-projects",
@@ -109,18 +110,6 @@ function isAllowlistedPath(value: string): value is AllowlistedPath {
     if (item.href === value) return true;
   }
   return false;
-}
-
-export function getDocumentModelContext(): ModelContext | null {
-  const fromDocument = typeof document === "undefined" ? undefined : document.modelContext;
-  const fromNavigator = typeof navigator === "undefined" ? undefined : navigator.modelContext;
-  const modelContext = fromDocument ?? fromNavigator;
-
-  if (!modelContext || typeof modelContext.registerTool !== "function") {
-    return null;
-  }
-
-  return modelContext;
 }
 
 export function createListProjectsTool(): PortfolioTool {

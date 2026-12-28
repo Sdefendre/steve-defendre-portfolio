@@ -6,10 +6,10 @@ import { projectCategories, projects } from "@/data/projects";
 import {
   allowlistedPaths,
   createPortfolioTools,
-  getDocumentModelContext,
   portfolioToolNames,
   registerPortfolioTools,
 } from "./webmcp";
+import { getDocumentModelContext } from "./webmcp-context";
 
 const TOOL_NAME_PATTERN = /^[A-Za-z0-9_.-]{1,128}$/;
 

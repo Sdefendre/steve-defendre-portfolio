@@ -131,6 +131,11 @@ export function ContactComposer() {
     setValues(nextValues);
 
     applyDraftErrors(nextValues);
+
+    // Edits are not in the draft that was already handed to the mail app.
+    if (status === "ready" || status === "handoff-error") {
+      setStatus("idle");
+    }
   }
 
   function handleBlur(field: ContactFieldName) {

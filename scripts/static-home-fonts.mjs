@@ -15,6 +15,11 @@ const faces = [
   ["Manrope", "manrope-latin.e310b55a7fd9677f.woff2", "e310b55a7fd9677f", "U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"],
 ];
 
+// Every page uses the Latin faces above the fold; the rest load by unicode-range.
+export const staticHomePreloadFonts = faces
+  .filter(([, file]) => /-latin\.[a-f0-9]+\.woff2$/.test(file))
+  .map(([, file]) => `/static-home/fonts/${file}`);
+
 export const staticHomeFontClasses = "static-home-fraunces static-home-manrope";
 export const staticHomeFontCss = `${faces.map(([family, file, , range]) => `@font-face{font-family:${family};font-style:normal;font-weight:${family === "Fraunces" ? "100 900" : "200 800"};font-display:swap;src:url(/static-home/fonts/${file})format("woff2");unicode-range:${range}}`).join("")}@font-face{font-family:Fraunces Fallback;src:local(Times New Roman);ascent-override:84.71%;descent-override:22.09%;line-gap-override:0%;size-adjust:115.45%}@font-face{font-family:Manrope Fallback;src:local(Arial);ascent-override:103.31%;descent-override:29.07%;line-gap-override:0%;size-adjust:103.19%}.static-home-fraunces{--font-fraunces:"Fraunces","Fraunces Fallback"}.static-home-manrope{--font-manrope:"Manrope","Manrope Fallback"}`;
 
