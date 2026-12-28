@@ -33,9 +33,9 @@ export interface AboutFacts {
 // Facts already shown on /about. get-about must not invent biography.
 export const aboutFacts: AboutFacts = {
   name: "Steve Defendre",
-  headline: "Veteran, CS graduate, product engineer",
+  headline: "Software engineer and AI researcher",
   summary:
-    "I'm Steve Defendre, a military veteran, CS graduate, and founder of Defendre Solutions. I build for founders and small businesses that need someone who can take a messy request and ship a product they can use.",
+    "I’m Steve Defendre, an Army veteran and founder of Defendre Solutions. I build Mac and visionOS apps and study how neural networks decide when to stop computing.",
   studioName: "Defendre Solutions",
   studioUrl: "https://defendresolutions.com",
   proofPoints: [
@@ -45,11 +45,11 @@ export const aboutFacts: AboutFacts = {
     },
     {
       label: "What I ship",
-      value: "Client sites, local AI tools, desktop apps, and agent workflows",
+      value: "Mac apps, visionOS demos, and developer tools",
     },
     {
-      label: "Stack",
-      value: "Next.js, React, TypeScript, Python, Electron, PostgreSQL, AWS",
+      label: "Based in",
+      value: "Fall River, MA",
     },
   ],
   principles: [
@@ -61,15 +61,25 @@ export const aboutFacts: AboutFacts = {
     {
       title: "Ship the next usable version",
       description:
-        "I still work the way I did in the service. Name the objective, cut the fog, ship something you can use, then improve it.",
+        "I start with one complete task, like dictating a note into the app you already have open. Then I watch where people get stuck.",
     },
     {
       title: "Own it after launch",
       description:
-        "As the founder of Defendre Solutions, I stay with operations, maintenance, and whether the thing still fits the business next quarter.",
+        "I maintain the software after launch and use bug reports to decide what needs work next.",
     },
   ],
   capabilities: [
+    {
+      name: "Mac and visionOS",
+      description: "Audio editing, voice control, and 3D scenes on Apple hardware.",
+      skills: ["Swift", "SwiftUI", "RealityKit", "Accessibility"],
+    },
+    {
+      name: "AI research",
+      description: "Experiments on adaptive computation and small diffusion models.",
+      skills: ["MLX", "PyTorch", "Whisper"],
+    },
     {
       name: "Interface",
       description: "React and Next.js UIs where the next click is obvious.",

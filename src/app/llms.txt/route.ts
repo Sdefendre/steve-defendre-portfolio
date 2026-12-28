@@ -11,10 +11,9 @@ export function GET() {
   const lines = [
     `# ${aboutFacts.name}`,
     "",
-    `> ${aboutFacts.headline}, and founder of ${aboutFacts.studioName}.`,
+    `> ${aboutFacts.headline}`,
     "",
-    "Steve builds web apps, booking flows, and operations tools for small teams.",
-    "His portfolio also includes local AI tools and desktop apps.",
+    aboutFacts.summary,
     "",
     "## Portfolio",
     "",

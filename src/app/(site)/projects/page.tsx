@@ -6,7 +6,7 @@ import { createPageMetadata } from "@/lib/site-metadata";
 export const metadata = createPageMetadata({
   title: "Projects | Steve Defendre",
   description:
-    "Client sites, studio work, and products Steve Defendre has shipped, including booking, healthcare, and local tools.",
+    "Explore Steve Defendre’s Mac and visionOS apps, AI research, developer tools, 3D maps, and client work.",
   canonical: "/projects",
 });
 

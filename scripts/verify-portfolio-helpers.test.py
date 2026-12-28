@@ -35,10 +35,10 @@ from pathlib import Path
 import sys
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        titles = {"/": "Steve Defendre | Full-stack developer", "/about": "About Steve Defendre | Veteran software builder", "/projects": "Projects | Steve Defendre", "/contact": "Contact Steve Defendre | Project inquiries"}
+        titles = {"/": "Steve Defendre | Software engineer and AI researcher", "/about": "About Steve Defendre | Engineer and Army veteran", "/projects": "Projects | Steve Defendre", "/contact": "Contact Steve Defendre | Project inquiries"}
         self.send_response(200)
         self.end_headers()
-        self.wfile.write(("<title>" + titles[self.path] + "</title>I build software you can keep. " + Path(".next/BUILD_ID").read_text()).encode())
+        self.wfile.write(("<title>" + titles[self.path] + "</title>Mac apps and AI research. " + Path(".next/BUILD_ID").read_text()).encode())
 server = HTTPServer(("127.0.0.1", int(sys.argv[-1])), Handler)
 import threading
 watchdog = threading.Timer(480, server.shutdown)

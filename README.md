@@ -80,9 +80,9 @@ Commit the generated `src/generated/static-home-assets.ts` manifest and changed 
 
 ## Routes
 
-- `/`. Home intro and selected project cards
+- `/`. Home intro and the first six projects in catalog order, matching the GitHub pins
 - `/about`. Bio, how I work, and skills
-- `/projects`. Project catalog, category filters, and expandable case studies; supports `?category=Studio`, `Client`, or `Product`
+- `/projects`. Project catalog and case studies. Filter with `?category=Product`, `Research`, `Tools`, `Studio`, or `Client`
 - `/contact`. Email draft composer, copy-email action, and secondary links
 - `/robots.txt`. Crawl rules (without the non-standard `Host` directive)
 - `/sitemap.xml`. Sitemap
@@ -101,7 +101,7 @@ The static homepage and `/about` also emit `Person` JSON-LD structured data via 
 `Project` fields in [`src/data/projects.ts`](src/data/projects.ts):
 
 - Required: `initials`, `title`, `description`, `role`, `outcome`, `category`, `year`, `status`, `caseStudy`, `tags`, `gradient`, `url`
-- `category`: `Studio` | `Client` | `Product`
+- `category`: `Product` | `Research` | `Tools` | `Studio` | `Client`
 - `status`: `Live` | `Prototype`
 - `caseStudy`: `challenge`, `approach`, and `impact` strings
 - Optional: `image`, `priority`, `ctaLabel`
@@ -124,7 +124,7 @@ The homepage intentionally serves static HTML with only Vercel Insights and no N
 | Tool | What it does |
 | --- | --- |
 | `list-projects` | Public catalog: title, category, status, URL, short description |
-| `filter-projects` | Same catalog filtered by Studio / Client / Product, then opens `/projects` |
+| `filter-projects` | Same catalog filtered by Product / Research / Tools / Studio / Client, then opens `/projects` |
 | `navigate` | Allowlisted paths only: `/`, `/about`, `/projects`, `/contact` |
 | `open-contact` | Opens `/contact` and returns the public contact address. A person still sends the message. |
 | `get-about` | Facts already published on `/about` |

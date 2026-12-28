@@ -70,7 +70,9 @@ export default function ProjectExplorer({
   const countLabel =
     activeCategory === "All"
       ? `Showing ${visibleCount} of ${totalCount} projects`
-      : `Showing ${visibleCount} ${activeCategory} ${visibleCount === 1 ? "project" : "projects"}`;
+      : activeCategory === "Tools"
+        ? `Showing ${visibleCount} developer ${visibleCount === 1 ? "tool" : "tools"}`
+        : `Showing ${visibleCount} ${activeCategory} ${visibleCount === 1 ? "project" : "projects"}`;
 
   return (
     <section
@@ -78,19 +80,12 @@ export default function ProjectExplorer({
       className="space-y-6 sm:space-y-8"
     >
       <header className="spatial-reveal max-w-3xl">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
-          Shipped work
-        </p>
         <h1
           id="project-explorer-heading"
           className="mt-3 font-display text-[clamp(3rem,7vw,7rem)] font-medium leading-[0.9] tracking-[-0.055em] text-[var(--foreground)]"
         >
           Projects
         </h1>
-        <p className="mt-4 max-w-[58ch] text-base leading-7 text-[var(--muted-foreground)] sm:text-lg">
-          Studio work, client sites, and independent products. Explore the work
-          and open a case study for the details.
-        </p>
       </header>
 
       <div className="space-y-3">

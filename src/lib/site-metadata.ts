@@ -10,9 +10,9 @@ export const socialPreviewImage = {
   height: 900,
   alt: "Steve Defendre portfolio preview",
 } as const;
-const siteTitle = "Steve Defendre | Full-stack developer";
-const siteDescription =
-  "Veteran-owned software studio. I build web apps, booking flows, and ops tools for small teams.";
+export const siteTitle = "Steve Defendre | Software engineer and AI researcher";
+export const siteDescription =
+  "Steve Defendre builds Mac and visionOS apps and researches adaptive computation. He’s an Army veteran and founder of Defendre Solutions.";
 
 const sharedOpenGraph = {
   type: "website",

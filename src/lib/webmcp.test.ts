@@ -119,7 +119,7 @@ describe("registerPortfolioTools", () => {
         category: {
           type: "string",
           enum: [...projectCategories],
-          description: "Existing project category chips on /projects: Studio, Client, or Product.",
+          description: "Project category on /projects.",
         },
       },
     });
@@ -213,8 +213,13 @@ describe("portfolio tool execute", () => {
         })),
     });
     expect((result as { projects: Array<{ title: string }> }).projects.map((project) => project.title)).toEqual([
+      "Cadence",
+      "Tandem",
       "FreeVoiceTranscribe",
-      "Apple App Intents Skill",
+      "LingBot Spatial",
+      "Spindle City",
+      "UMB Campus 3D",
+      "Houseview",
       "Traces",
       "WealthWise",
       "Command.AI",
@@ -231,7 +236,7 @@ describe("portfolio tool execute", () => {
         { category: "Booking" },
         { signal: new AbortController().signal },
       ),
-    ).rejects.toThrow(/Studio, Client, or Product/);
+    ).rejects.toThrow(/Product, Research, Tools, Studio, Client/);
     expect(navigate).not.toHaveBeenCalled();
   });
 
@@ -271,7 +276,7 @@ describe("portfolio tool execute", () => {
     const result = await tools["get-about"].execute({}, { signal: new AbortController().signal });
 
     expect(result).toEqual(aboutFacts);
-    expect(JSON.stringify(result)).toContain("military veteran");
+    expect(JSON.stringify(result)).toContain("Army veteran");
     expect(JSON.stringify(result)).toContain("Founder of Defendre Solutions");
     expect(JSON.stringify(result)).not.toMatch(/invented|secret clearance|Plaid/i);
     expect(navigate).not.toHaveBeenCalled();

@@ -7,8 +7,8 @@ This directory is the maintained source for verifying visitor-facing behavior of
 - Launch with `.cursor/skills/verify-portfolio/helpers/launch.sh $RUN_ID`.
 - Default origin is `http://127.0.0.1:3100`. A different port is fine when launch chose it.
 - Run `.cursor/skills/verify-portfolio/helpers/doctor.sh $RUN_ID` and require `doctor: OK` plus the four route titles.
-- Catalog source is `src/data/projects.ts`. Current titles in order: Defendre Solutions, FreeVoiceTranscribe, Apple App Intents Skill, BraidsbyRose, Traces, WealthWise, Velocity Care LLC, Command.AI.
-- Counts: All 8, Studio 1, Client 2, Product 5. Status `Live` on 6 rows; Traces and WealthWise are `Prototype`.
+- Catalog source is `src/data/projects.ts`. The titles in order are Cadence, Tandem, Apple App Intents Skill, JGAR, FreeVoiceTranscribe, LingBot Spatial, MLX Recurrent Diffusion, Voice Butler, Spindle City, UMB Campus 3D, Houseview, Traces, WealthWise, Defendre Solutions, BraidsbyRose, Velocity Care LLC, and Command.AI.
+- All 17, Product 10, Research 2, Tools 2, Studio 1, Client 2. LingBot Spatial, MLX Recurrent Diffusion, Traces, and WealthWise are `Prototype`. The other 13 are `Live`.
 - Public email is `steve@defendresolutions.com`.
 - First visit shows the `Analytics consent` bar (`Accept` / `Decline`). A stored `portfolio-analytics-consent` value hides it. See [Consent](./consent.md).
 - Never drive an instance this run did not start.

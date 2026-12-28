@@ -21,8 +21,8 @@ import urllib.request
 
 REPO = Path(__file__).resolve().parents[4]
 TITLES = {
-    "/": "Steve Defendre | Full-stack developer",
-    "/about": "About Steve Defendre | Veteran software builder",
+    "/": "Steve Defendre | Software engineer and AI researcher",
+    "/about": "About Steve Defendre | Engineer and Army veteran",
     "/projects": "Projects | Steve Defendre",
     "/contact": "Contact Steve Defendre | Project inquiries",
 }
@@ -324,7 +324,7 @@ def doctor(state):
     owned(state)
     for path, title in TITLES.items():
         html = get(state["port"], path)
-        if f"<title>{title}</title>" not in html or (path == "/" and "I build software you can keep." not in html):
+        if f"<title>{title}</title>" not in html or (path == "/" and "Mac apps and AI research." not in html):
             raise Refused(f"route identity mismatch: {path}")
     owned(state)
     print("doctor: OK; routes=/, /about, /projects, /contact")

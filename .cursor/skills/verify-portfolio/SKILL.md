@@ -28,7 +28,7 @@ What launch does:
 4. Always runs `npm run build` and requires a production `BUILD_ID`; existing or incomplete `.next` directories never bypass the build. Build output is retained in `build.log`.
 5. Starts the installed Next CLI directly with Node (`next start --hostname 127.0.0.1 --port $PORT`). Records its process identity in private `instance.json` data and waits up to 60 readiness attempts for its own listener to return HTTP 200. Discovery time adds to this timeout.
 
-Ready means launch printed `BASE_URL=` and `GET $BASE_URL/` is 200. The homepage title is `Steve Defendre | Full-stack developer`. Server stdout is `$RUN_DIR/server.log`.
+Ready means launch printed `BASE_URL=` and `GET $BASE_URL/` is 200. The homepage title is `Steve Defendre | Software engineer and AI researcher`. Server stdout is `$RUN_DIR/server.log`.
 
 Two instances can share a machine. Give each its own worktree, `RUN_ID`, and port so builds do not overwrite a running instance. There is no shared writable data. The catalog is `src/data/projects.ts`. Contact does not persist.
 
@@ -51,11 +51,11 @@ Pass means:
 - the process is the sole discovered listener on the selected port (macOS and Linux use `lsof`; Linux also unions in `/proc/net/tcp*` LISTEN sockets mapped through `/proc/*/fd`, because `lsof` 4.95 on Ubuntu 24.04 drops any task whose kernel name holds an unbalanced `(` and `next start` names itself `next-server (v16.5.0)`, which truncates to `next-server (v1`; a LISTEN socket on the port that maps to no inspectable process fails closed. Identity uses public `libproc`, `ps`/`lsof` on macOS and `/proc` on Linux)
 - `GET` `/`, `/about`, `/projects`, `/contact` each return 200
 - those four documents have the titles in `e2e/metadata.spec.ts`
-- home HTML includes `I build software you can keep.`
+- home HTML includes `Mac apps and AI research.`
 
 Fail means stop driving. Relaunch this `RUN_ID` after Cleanup, or pick a new `RUN_ID` and port. Do not point the browser at a listener doctor did not accept.
 
-`/projects` renders per request, so its curl HTML already carries `Showing 8 of 8 projects`. Doctor does not assert that string because it tracks the catalog, not launch health. Assert counts and filter changes in Drive.
+`/projects` renders per request, so its curl HTML already carries `Showing 17 of 17 projects`. Doctor does not assert that string because it tracks the catalog, not launch health. Assert counts and filter changes in Drive.
 
 ## Drive
 
@@ -70,14 +70,14 @@ Stable handles from this repo:
 | Primary nav (desktop dock and mobile dock) | `nav[aria-label="Primary navigation"]`. Two nodes are always in the DOM. Exactly one is visible. |
 | Home / About / Projects / Contact | Role `link`, name `Home`, `About`, `Projects`, `Contact`. Desktop dock links also set `aria-label` to those names. |
 | Skip link | Role `link`, name `Skip to content`. First Tab (Alt+Tab on WebKit). Lands on `#main-content`. |
-| Home H1 | Role `heading` level 1, name `I build software you can keep.` |
+| Home H1 | Role `heading` level 1, name `Mac apps and AI research.` |
 | Home CTAs | Role `link`, name `Start a project` → `/contact`. Scope to `getByRole("main")`; from `md` up the dock has a second link with that name. Name `View projects` → `/projects`. Name `View the full project list` → `/projects`. |
-| Home category shortcuts | `nav[aria-label="Browse projects by category"]` on `/`. Role `link`, names `Studio`, `Client`, `Product` → `/projects?category={name}`. Full document load. |
+| Home category shortcuts | `nav[aria-label="Browse projects by category"]` on `/`. Role `link`, names `Product`, `Research`, `Tools`, `Studio`, `Client` → `/projects?category={name}`. Full document load. |
 | About H1 | Role `heading` level 1, name `About me` |
 | Projects H1 | Role `heading` level 1, name `Projects` |
-| Project filters | Role `group`, name `Project category filters`. Buttons `All`, `Studio`, `Client`, `Product` with `aria-pressed`. |
-| Filter status | `aria-live="polite"` text. All: `Showing 8 of 8 projects`. Client: `Showing 2 Client projects`. Studio: `Showing 1 Studio project`. Product: `Showing 5 Product projects`. |
-| Filter URL | All: `/projects`. Client: `/projects?category=Client`. Studio and Product follow the same `?category=` shape. Unknown values parse as All. |
+| Project filters | Role `group`, name `Project category filters`. Buttons `All`, `Product`, `Research`, `Tools`, `Studio`, `Client` with `aria-pressed`. |
+| Filter status | `aria-live="polite"` text. All: `Showing 17 of 17 projects`. Client: `Showing 2 Client projects`. Studio: `Showing 1 Studio project`. Product: `Showing 10 Product projects`. Research shows `Showing 2 Research projects`. Tools shows `Showing 2 developer tools`. |
+| Filter URL | All: `/projects`. Client: `/projects?category=Client`. The other categories follow the same `?category=` shape. Unknown values parse as All. |
 | Project cards | Role `article`. Card links use `aria-label` `{ctaLabel} for {title} (opens in new tab)`. |
 | Case study | First `details` on the visible list. Summary accessible name includes `Challenge, approach, and impact for {title}`. Open state has `open`. Then exact text `Challenge`, `Approach`, `Impact`. |
 | Contact H1 | Role `heading` level 1, name `Tell me what you need built.` |

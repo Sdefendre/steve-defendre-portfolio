@@ -22,7 +22,7 @@ vi.mock("next/image", () => ({
 
 // Mock the projects data
 vi.mock("@/data/projects", () => ({
-  projectCategories: ["Studio", "Client", "Product"],
+  projectCategories: ["Product", "Research", "Tools", "Studio", "Client"],
   projectsFilterHref: (category: string) => `/projects?category=${category}`,
   projects: [
     {
@@ -55,15 +55,15 @@ vi.mock("@/data/projects", () => ({
 test("renders Home page with header information", () => {
   render(<Home />);
 
-  expect(screen.getByText(/Veteran founder · Full-stack builder/i)).toBeInTheDocument();
+  expect(screen.getByText(/Software engineer · AI researcher/i)).toBeInTheDocument();
   expect(
     screen.getByRole("heading", {
-      name: /I build software you can keep/i,
+      name: /Mac apps and AI research/i,
       level: 1,
     })
   ).toBeInTheDocument();
 
-  expect(screen.getByText(/I'm Steve Defendre, a veteran, CS graduate, and founder of/i)).toBeInTheDocument();
+  expect(screen.getByText(/I’m Steve Defendre, an Army veteran and founder of/i)).toBeInTheDocument();
 
   const link = screen.getByRole("link", { name: /Defendre Solutions/i });
   expect(link).toHaveAttribute("href", "https://defendresolutions.com");
@@ -75,25 +75,24 @@ test("renders Home page with header information", () => {
 test("renders Projects section with correct heading", () => {
   render(<Home />);
   expect(
-    screen.getByRole("heading", { name: /A few I shipped/i, level: 2 }),
+    screen.getByRole("heading", { name: /Featured projects/i, level: 2 }),
   ).toBeInTheDocument();
 });
 
-test("renders showcase telemetry that separates live links from the catalog size", () => {
+test("links to the profile and shows location and catalog size", () => {
   render(<Home />);
 
-  expect(screen.getByText("Showcase")).toBeInTheDocument();
-  expect(screen.getByText("2 public builds")).toBeInTheDocument();
-  expect(screen.getByText("Live now")).toBeInTheDocument();
-  expect(screen.getByText("1 active links")).toBeInTheDocument();
+  expect(screen.getByText("Fall River, MA")).toBeInTheDocument();
+  expect(screen.getByText("2 projects")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /@Sdefendre/ })).toHaveAttribute("href", "https://github.com/Sdefendre");
 });
 
-test("renders Studio, Client, and Product entry points into the filtered catalog", () => {
+test("renders category entry points into the filtered catalog", () => {
   render(<Home />);
 
   const categoryNav = screen.getByRole("navigation", { name: "Browse projects by category" });
 
-  for (const category of ["Studio", "Client", "Product"]) {
+  for (const category of ["Product", "Research", "Tools", "Studio", "Client"]) {
     const link = screen.getByRole("link", { name: category });
     expect(categoryNav).toContainElement(link);
     expect(link).toHaveAttribute("href", `/projects?category=${category}`);
@@ -103,9 +102,7 @@ test("renders Studio, Client, and Product entry points into the filtered catalog
     "href",
     "/projects",
   );
-  expect(
-    screen.getByText(/the full catalog marks prototypes separately/i),
-  ).toBeInTheDocument();
+  expect(screen.getByText("Pinned on GitHub")).toBeInTheDocument();
 });
 
 test("renders all projects from the mocked data", () => {
@@ -117,7 +114,7 @@ test("renders all projects from the mocked data", () => {
   projects.forEach((project) => {
     expect(screen.getByText(project.title)).toBeInTheDocument();
     expect(screen.getByText(project.description)).toBeInTheDocument();
-    expect(screen.getByText(project.role)).toBeInTheDocument();
-    expect(screen.getByText(project.outcome)).toBeInTheDocument();
+    expect(screen.queryByText(project.role)).not.toBeInTheDocument();
+    expect(screen.queryByText(project.outcome)).not.toBeInTheDocument();
   });
 });
